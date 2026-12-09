@@ -44,9 +44,8 @@ public class EntityLootTableProvider extends EntityLootSubProvider {
   @Override
   protected Stream<EntityType<?>> getKnownEntityTypes() {
     return ForgeRegistries.ENTITY_TYPES.getEntries().stream()
-                                   // remove earth slime entity, we redirect to the vanilla loot table
-                                   .filter(entry -> TConstruct.MOD_ID.equals(entry.getKey().location().getNamespace()))
-                                   .map(Entry::getValue);
+      .filter(entry -> TConstruct.MOD_ID.equals(entry.getKey().location().getNamespace()))
+      .map(Entry::getValue);
   }
 
   @Override
@@ -58,28 +57,20 @@ public class EntityLootTableProvider extends EntityLootSubProvider {
   public void generate() {
     this.add(TinkerWorld.skySlimeEntity.get(), dropSlimeballs(SlimeType.SKY, TinkerWorld.steelShard.get()));
     this.add(TinkerWorld.enderSlimeEntity.get(), dropSlimeballs(SlimeType.ENDER, TinkerWorld.knightmetalShard.get()));
-    this.add(TinkerWorld.terracubeEntity.get(),
-                           LootTable.lootTable().withPool(LootPool.lootPool()
-                                                                   .setRolls(ConstantValue.exactly(1))
-                                                                   .add(LootItem.lootTableItem(Items.CLAY_BALL)
-                                                                                          .apply(SetItemCountFunction.setCount(UniformGenerator.between(-2.0F, 1.0F)))
-                                                                                          .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0F, 1.0F)))
-                                                                                          .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, ENTITY_ON_FIRE))))));
 
     LootItemCondition.Builder killedByFrog = killedByFrog();
     this.add(TinkerWorld.terracubeEntity.get(),
-             LootTable.lootTable()
-                      .withPool(LootPool.lootPool()
-                                        .setRolls(ConstantValue.exactly(1))
-                                        .add(LootItem.lootTableItem(Items.CLAY_BALL)
-                                                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(-2.0F, 1.0F)))
-                                                     .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0F, 1.0F)))
-                                                     .when(killedByFrog.invert())
-                                                     .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SlimePredicate.sized(MinMaxBounds.Ints.atLeast(2))))))
-                                        .add(LootItem.lootTableItem(TinkerSmeltery.searedLamp)
-                                                     .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                                     .when(killedByFrog))
-                                        .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, ENTITY_ON_FIRE)))));
+      LootTable.lootTable().withPool(LootPool.lootPool()
+        .setRolls(ConstantValue.exactly(1))
+        .add(LootItem.lootTableItem(Items.CLAY_BALL)
+          .apply(SetItemCountFunction.setCount(UniformGenerator.between(-2.0F, 1.0F)))
+          .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0F, 1.0F)))
+          .when(killedByFrog.invert())
+          .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SlimePredicate.sized(MinMaxBounds.Ints.atLeast(2))))))
+        .add(LootItem.lootTableItem(TinkerSmeltery.searedLamp)
+          .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+          .when(killedByFrog))
+        .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, ENTITY_ON_FIRE)))));
     // not really sure why armor stands have a loot table, but vanilla does it
     this.add(TinkerGadgets.armorStandEntity.get(), LootTable.lootTable());
   }
