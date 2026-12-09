@@ -11,6 +11,17 @@
         "flat": 40.0,
         "random": 100.0
       }
+    },
+    {
+      "type": "tconstruct:edible_mob_effect",
+      "effect": "minecraft:levitation",
+      "level": {
+        "flat": 1.0
+      },
+      "time": {
+        "flat": 40.0,
+        "random": 100.0
+      }
     }
   ]
 }

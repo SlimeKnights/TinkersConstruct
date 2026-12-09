@@ -26,6 +26,16 @@
       }
     },
     {
+      "type": "tconstruct:edible_mob_effect",
+      "effect": "minecraft:glowing",
+      "level": {
+        "flat": 1.0
+      },
+      "time": {
+        "per_level": 200.0
+      }
+    },
+    {
       "type": "tconstruct:projectile_place_glow",
       "blocks": true,
       "entities": false,

@@ -33,6 +33,19 @@
       }
     },
     {
+      "type": "tconstruct:edible_mob_effect",
+      "chance": {
+        "flat": 0.25
+      },
+      "effect": "minecraft:wither",
+      "level": {
+        "per_level": 1.0
+      },
+      "time": {
+        "flat": 120.0
+      }
+    },
+    {
       "type": "tconstruct:counter_mob_effect",
       "chance": {
         "each_level": 0.5

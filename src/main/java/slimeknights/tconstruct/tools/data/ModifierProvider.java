@@ -379,8 +379,10 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
       .addModule(new VolatileFlagModule(IModifiable.NO_INTERACTION, new ModifierCondition<>(ToolContextPredicate.ANY, ModifierEntry.VALID_LEVEL.min(2))))
       .levelDisplay(new UniqueForLevels(2));
     buildModifier(ModifierIds.blunted).addModule(new VolatileFlagModule(EntityInteractionModifierHook.NO_MELEE)).levelDisplay(ModifierLevelDisplay.NO_LEVELS);
+    MobEffectModule.Builder magnetic = MobEffectModule.builder(TinkerEffects.magnetic).time(RandomLevelingValue.flat(40));
     buildModifier(ModifierIds.magnetic)
-      .addModule(MobEffectModule.builder(TinkerEffects.magnetic).time(RandomLevelingValue.flat(40)).buildToolUsage())
+      .addModule(magnetic.buildToolUsage())
+      .addModule(magnetic.buildEdible())
       .addModule(new VolatileIntModule(ThrownTool.MAGNET, LevelingInt.eachLevel(1)))
       .addModule(new ArmorLevelModule(TinkerDataKeys.MAGNET, false, null));
 
@@ -1047,10 +1049,12 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
       .levelDisplay(ModifierLevelDisplay.NO_LEVELS)
       .addModule(new MaterialVariantColorModule(MaterialIds.wool))
       .addModule(StatBoostModule.multiplyAll(ToolStats.PROJECTILE_DAMAGE).flat(-1));
+    MobEffectModule.Builder enderference = MobEffectModule.builder(TinkerEffects.enderference).applyBeforeMelee(true).time(RandomLevelingValue.flat(100));
     buildModifier(ModifierIds.enderference)
       .addModule(new VolatileFlagModule(TinkerEffects.ENDERFERENCE_KEY), ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.PROJECTILE_THROWN)
-      .addModule(MobEffectModule.builder(TinkerEffects.enderference).applyBeforeMelee(true).time(RandomLevelingValue.flat(100)).buildWeapon())
-      .addModule(MobEffectModule.builder(TinkerEffects.enderference).time(RandomLevelingValue.flat(100)).toolTag(TinkerTags.Items.ARMOR).chance(LevelingValue.eachLevel(0.25f)).buildCounter());
+      .addModule(enderference.buildWeapon())
+      .addModule(enderference.buildEdible())
+      .addModule(enderference.toolTag(TinkerTags.Items.ARMOR).chance(LevelingValue.eachLevel(0.25f)).buildCounter());
 
     // traits - tier 2
     buildModifier(ModifierIds.stoneshield)
@@ -1135,6 +1139,7 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
     MobEffectModule.Builder venomBuilder = MobEffectModule.builder(TinkerEffects.venom).time(RandomLevelingValue.random(5 * 20, 5 * 20));
     buildModifier(ModifierIds.venom).priority(150)
       .addModule(venomBuilder.buildWeapon())
+      .addModule(venomBuilder.buildEdible())
       .addModule(venomBuilder.chance(LevelingValue.flat(0.15f)).buildCounter());
     buildModifier(ModifierIds.antitoxin)
       .addModule(ConditionalMeleeDamageModule.builder()
@@ -1279,6 +1284,7 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
     buildModifier(ModifierIds.spectral).priority(10) // run late so we don't cancel another effect by deleting the projectile
       .addModule(spectralBuilder.buildWeapon())
       .addModule(spectralBuilder.buildCounter())
+      .addModule(spectralBuilder.buildEdible())
       // damage is for fishing rods
       .addModule(new ProjectilePlaceGlowModule(5, true, false));
     buildModifier(ModifierIds.explosive).addModule(ProjectileExplosionModule.radius(1, 1).eflnBonus(0.5f).blockInteraction(BlockInteraction.DESTROY).build());
@@ -1499,6 +1505,8 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
       .addModule(decayBuilder.buildWeapon())
       // 25% chance to also wither yourself, though limit that to standard usages of the tool (melee and launch, not blocks)
       .addModule(decayBuilder.chance(LevelingValue.flat(0.25f)).buildToolUsage(), ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT, ModifierHooks.PROJECTILE_LAUNCH, ModifierHooks.PROJECTILE_SHOT, ModifierHooks.PROJECTILE_THROWN, ModifierHooks.SLING_LAUNCH)
+      // 25% chance to apply when eating - you are lucky I don't make it higher, why are you eating uranium?
+      .addModule(decayBuilder.buildEdible())
       // on counter, 50% chance of 10 seconds of wither 2, 10% chance of you taking 10 seconds of wither 1
       .addModule(MobEffectModule.builder(MobEffects.WITHER).level(RandomLevelingValue.flat(2)).time(RandomLevelingValue.flat(120)).chance(LevelingValue.eachLevel(0.5f)).buildCounter())
       .addModule(MobEffectModule.builder(MobEffects.WITHER).level(RandomLevelingValue.flat(1)).time(RandomLevelingValue.flat(120)).chance(LevelingValue.eachLevel(0.1f)).targetSelf(true).counterDurabilityUsage(0).buildCounter());
@@ -1516,6 +1524,7 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
     buildModifier(ModifierIds.conductive).priority(150)
       // TODO: might want to separate out this trait from slimecage vs shield for the sake of shield cores not giving melee/scaling duration
       .addModule(conductiveBuilder.buildWeapon())
+      .addModule(conductiveBuilder.buildEdible())
       .addModule(conductiveBuilder.chance(LevelingValue.flat(0.15f)).buildCounter());
     buildModifier(ModifierIds.flameBarrier).addModule(new FlameBarrierModule(LevelingValue.eachLevel(1.875f)));
     buildModifier(ModifierIds.vintage)
@@ -1628,7 +1637,8 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
     traitTwoPlusOne(ModifierIds.vitalProtectionSkull, ModifierIds.vitalProtection);
 
     // traits - ribcages
-    buildModifier(ModifierIds.floaty).addModule(MobEffectModule.builder(MobEffects.LEVITATION).time(RandomLevelingValue.random(20*2, 20*5)).buildWeapon());
+    MobEffectModule.Builder levitation = MobEffectModule.builder(MobEffects.LEVITATION).time(RandomLevelingValue.random(20*2, 20*5));
+    buildModifier(ModifierIds.floaty).addModules(levitation.buildWeapon(), levitation.buildEdible());
     buildModifier(ModifierIds.ramAttack).levelDisplay(ModifierLevelDisplay.SINGLE_LEVEL)
       .addModule(ConditionalMeleeDamageModule.builder().attacker(LivingEntityPredicate.SPRINTING).eachLevel(4))
       .addModule(MeleeInstrumentModule.tag(InstrumentTags.REGULAR_GOAT_HORNS).material(MaterialIds.horn).attacker(LivingEntityPredicate.SPRINTING).build(), ModifierHooks.MELEE_HIT, ModifierHooks.MONSTER_MELEE_HIT);

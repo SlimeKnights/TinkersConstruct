@@ -22,6 +22,16 @@
       }
     },
     {
+      "type": "tconstruct:edible_mob_effect",
+      "effect": "tconstruct:enderference",
+      "level": {
+        "flat": 1.0
+      },
+      "time": {
+        "flat": 100.0
+      }
+    },
+    {
       "type": "tconstruct:counter_mob_effect",
       "chance": {
         "each_level": 0.25
