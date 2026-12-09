@@ -6,15 +6,17 @@
   },
   "modules": [
     {
-      "type": "tconstruct:constant_enchantment",
+      "type": "tconstruct:armor_harvest_enchantment",
       "level": {
         "flat": 1
       },
       "name": "minecraft:fortune",
-      "tool": {
-        "type": "mantle:tag",
-        "tag": "tconstruct:modifiable/harvest"
-      }
+      "slots": [
+        "feet",
+        "legs",
+        "chest",
+        "head"
+      ]
     },
     {
       "type": "tconstruct:attribute",
