@@ -526,7 +526,7 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
 
   /** Module for dealing damage with any weapon while wearing this as armor. */
   record Edible(ModifierMobEffect effect, IJsonPredicate<LivingEntity> holder, ModifierCondition<IToolStackView> condition) implements Combat, EdibleEffectHook {
-    private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ArmorAttack>defaultHooks(ModifierHooks.DAMAGE_DEALT);
+    private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Edible>defaultHooks(ModifierHooks.EDIBLE_EFFECT);
     public static final RecordLoadable<Edible> LOADER = RecordLoadable.create(EFFECT_FIELD, HOLDER_FIELD, ModifierCondition.TOOL_FIELD, Edible::new);
 
     /** @apiNote use {@link Builder#buildEdible()} */
