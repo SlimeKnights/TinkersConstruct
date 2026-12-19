@@ -2,18 +2,19 @@
   "tool": "tconstruct:broad_axe",
   "text": [
     {
-      "text": "The Broad Axe is a high efficiency tree chopping tool. Able to destroy trees in one fell swoop. "
+      "text": "The Broad Axe is a high efficiency tree chopping tool. One swing chops the column of logs you hit, along with any branches coming off it. "
     },
     {
       "text": "\n"
     },
     {
-      "text": "Optimal for cutting down forests in quick succession."
+      "text": "Thin trees come down in one swing. For 2x2 trees, add Expanded to widen the cut."
     }
   ],
   "properties": [
     "Advanced chopping tool",
-    "Able to destroy a whole tree in one chop",
+    "Chops a full column of logs in one swing",
+    "Expanded widens the cut for thick trees",
     "Able to strip a whole tree in one interaction"
   ]
 }
