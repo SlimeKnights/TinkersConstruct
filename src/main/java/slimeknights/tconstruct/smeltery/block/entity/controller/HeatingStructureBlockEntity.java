@@ -35,6 +35,7 @@ import slimeknights.mantle.block.entity.NameableBlockEntity;
 import slimeknights.mantle.util.BlockEntityHelper;
 import slimeknights.mantle.util.RetexturedHelper;
 import slimeknights.tconstruct.common.multiblock.IMasterLogic;
+import slimeknights.tconstruct.common.multiblock.IServantLogic;
 import slimeknights.tconstruct.common.network.TinkerNetwork;
 import slimeknights.tconstruct.smeltery.block.controller.ControllerBlock;
 import slimeknights.tconstruct.smeltery.block.controller.SmelteryControllerBlock;
@@ -278,12 +279,31 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   }
 
 
+  /* Load */
+
+  @Override
+  public void onLoad() {
+    super.onLoad();
+    // tell servants to drop cached capability handlers; skip unloaded chunks to avoid forcing chunk loads
+    if (level != null && !level.isClientSide && structure != null) {
+      structure.forEachContained(pos -> {
+        if (level.hasChunkAt(pos)) {
+          if (level.getBlockEntity(pos) instanceof IServantLogic servant) {
+            servant.onMasterLoad(this);
+          }
+        }
+      });
+    }
+  }
+
   /* Capability */
 
   @Override
   public void invalidateCaps() {
     super.invalidateCaps();
     this.itemCapability.invalidate();
+    // fluidCapability is only used by drains, but still need to invalidate it so drains stop talking to an invalid smeltery
+    this.fluidCapability.invalidate();
   }
 
   @Nonnull
