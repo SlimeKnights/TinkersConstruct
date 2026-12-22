@@ -13,6 +13,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -90,7 +91,8 @@ public class ToolInventoryTransferInfo implements IRecipeTransferHandler<ToolCon
 
   @Override
   public boolean canHandle(ToolContainerMenu container, CraftingRecipe recipe) {
-    return true;
+    CraftingContainer craftingContainer = container.getCraftingContainer();
+    return craftingContainer != null && recipe.canCraftInDimensions(craftingContainer.getWidth(), craftingContainer.getHeight());
   }
 
   @Override

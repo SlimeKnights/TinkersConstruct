@@ -206,7 +206,7 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
 
     /** Effect upon eating an edible tool */
     public Edible buildEdible() {
-      return new Edible(buildEffect(), holder, condition);
+      return new Edible(buildEffect(), holder, requireNonNullElse(chance, LevelingValue.ONE), condition);
     }
 
     /** Builds the finished modifier */
@@ -525,9 +525,9 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
   }
 
   /** Module for dealing damage with any weapon while wearing this as armor. */
-  record Edible(ModifierMobEffect effect, IJsonPredicate<LivingEntity> holder, ModifierCondition<IToolStackView> condition) implements Combat, EdibleEffectHook {
-    private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<ArmorAttack>defaultHooks(ModifierHooks.DAMAGE_DEALT);
-    public static final RecordLoadable<Edible> LOADER = RecordLoadable.create(EFFECT_FIELD, HOLDER_FIELD, ModifierCondition.TOOL_FIELD, Edible::new);
+  record Edible(ModifierMobEffect effect, IJsonPredicate<LivingEntity> holder, LevelingValue chance, ModifierCondition<IToolStackView> condition) implements Combat, EdibleEffectHook {
+    private static final List<ModuleHook<?>> DEFAULT_HOOKS = HookProvider.<Edible>defaultHooks(ModifierHooks.EDIBLE_EFFECT);
+    public static final RecordLoadable<Edible> LOADER = RecordLoadable.create(EFFECT_FIELD, HOLDER_FIELD, CHANCE_FIELD, ModifierCondition.TOOL_FIELD, Edible::new);
 
     /** @apiNote use {@link Builder#buildEdible()} */
     @Internal
@@ -545,7 +545,7 @@ public interface MobEffectModule extends ModifierModule, ConditionalModule<ITool
 
     @Override
     public void onToolEaten(IToolStackView tool, ModifierEntry modifier, Player player, EquipmentSlot eatenSlot, int hunger, float saturation, List<ItemStack> representativeItems) {
-      if (condition.matches(tool, modifier) && this.holder.matches(player)) {
+      if (condition.matches(tool, modifier) && this.holder.matches(player) && checkChance(modifier)) {
         effect.applyEffect(player, modifier, null);
       }
     }

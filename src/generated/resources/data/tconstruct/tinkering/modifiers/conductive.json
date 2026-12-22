@@ -13,6 +13,17 @@
       }
     },
     {
+      "type": "tconstruct:edible_mob_effect",
+      "effect": "tconstruct:conductive",
+      "level": {
+        "flat": 1.0
+      },
+      "time": {
+        "flat": 100.0,
+        "random": 100.0
+      }
+    },
+    {
       "type": "tconstruct:counter_mob_effect",
       "chance": {
         "flat": 0.15

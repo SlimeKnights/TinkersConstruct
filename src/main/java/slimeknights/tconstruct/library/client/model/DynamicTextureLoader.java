@@ -19,7 +19,9 @@ import java.util.function.Predicate;
 
 /**
  * Logic to handle dynamic texture scans. Really just logging missing textures at this point.
+ * @deprecated No longer used upon the removal of {@link slimeknights.tconstruct.library.client.modifiers.ModifierModelManager} in favor of the vanilla system.
  */
+@Deprecated
 @Log4j2
 public class DynamicTextureLoader extends ResourceValidator {
   /** Instance to register with the loader */

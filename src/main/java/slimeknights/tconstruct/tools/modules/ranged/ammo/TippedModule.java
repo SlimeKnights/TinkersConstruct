@@ -124,7 +124,6 @@ public enum TippedModule implements ModifierModule, ProjectileLaunchModifierHook
       if (id != null) {
         Potion potion = BuiltInRegistries.POTION.get(id);
         if (potion != Potions.EMPTY) {
-          PotionUtils.getColor(potion);
           PotionUtils.addPotionTooltip(potion.getEffects(), tooltip, 1f / getDivisor(modifier));
         }
       }

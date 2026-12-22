@@ -61,7 +61,7 @@ public class PartSwappingOverrideRecipe extends MaterialIndexSwappingRecipe impl
 
   @Override
   public RecipeSerializer<?> getSerializer() {
-    return TinkerTables.fixedMaterialSwapping.get();
+    return TinkerTables.partSwappingOverride.get();
   }
 
 

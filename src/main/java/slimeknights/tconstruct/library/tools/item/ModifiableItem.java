@@ -132,6 +132,11 @@ public class ModifiableItem extends TieredItem implements IModifiableDisplay {
   }
 
   @Override
+  public int getEnchantmentValue() {
+    return 0;
+  }
+
+  @Override
   public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
     return enchantment.isCurse() && super.canApplyAtEnchantingTable(stack, enchantment);
   }
