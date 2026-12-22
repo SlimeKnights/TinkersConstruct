@@ -117,13 +117,12 @@ public abstract class SmelteryInputOutputBlockEntity<T> extends SmelteryComponen
         if (master != null && this.level != null) {
           BlockEntity te = level.getBlockEntity(master);
           if (te != null) {
-            LazyOptional<T> handler = getCapability(te);
-            capabilityHolder = handler;
-            return handler;
+            capabilityHolder = getCapability(te);
+            return capabilityHolder;
           }
         }
       }
-      return LazyOptional.empty();
+      capabilityHolder = LazyOptional.empty();
     }
     return capabilityHolder;
   }
