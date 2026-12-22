@@ -284,11 +284,13 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
   @Override
   public void onLoad() {
     super.onLoad();
-    // just to clear out invalid references to the old master/no master, nothing should actually change behavior
+    // tell servants to drop cached capability handlers; skip unloaded chunks to avoid forcing chunk loads
     if (level != null && !level.isClientSide && structure != null) {
       structure.forEachContained(pos -> {
-        if (level.getBlockEntity(pos) instanceof IServantLogic servant) {
-          servant.onMasterLoad(this);
+        if (level.hasChunkAt(pos)) {
+          if (level.getBlockEntity(pos) instanceof IServantLogic servant) {
+            servant.onMasterLoad(this);
+          }
         }
       });
     }
