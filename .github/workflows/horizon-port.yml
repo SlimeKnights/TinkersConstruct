@@ -12,6 +12,10 @@ on:
       - ".github/workflows/horizon-port.yml"
   workflow_dispatch:
 
+concurrency:
+  group: horizon-port-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check-and-package:
     runs-on: ubuntu-latest
