@@ -37,7 +37,7 @@ The package is written to `target/horizon-mod/tconstruct.hmod`. Install it in th
 ## Current differences and limitations
 
 - The first Seared Bricks recipe is a temporary vanilla-brick recipe. It is not yet the original Seared Stone / Smeltery progression.
-- Original upstream art and resource definitions are imported into the build package, but some models and custom resource behaviours may need Horizon-specific adaptation.
+- Original upstream art and resource definitions are imported into the build package except namespace-root `Credits.txt` and `sounds.json`, which Horizon's current validator rejects. Sound mappings and some models/custom resource behaviours need Horizon-specific adaptation.
 - Tool crafting, material stats, modifiers, persistent tool data, Part Builder, Tool Station, fluids, casting, alloying and the Smeltery are not implemented yet.
 - The engine-independent Rust tool rules are a prototype and are not yet connected to in-game items or hooks.
 
