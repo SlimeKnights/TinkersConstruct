@@ -4,7 +4,22 @@ A clean-room, Horizon-native reimplementation of Tinkers' Construct. This is not
 
 ## Status
 
-This is an early content slice, not a complete port. The first block, Seared Bricks, is declared as Horizon content. The repository's original Forge 1.20.1 project remains at the repository root and is not modified by this port.
+This is an early port, not a complete gameplay conversion. Seared Bricks is the first block and has been confirmed working in-game by a tester. The original Forge 1.20.1 project remains at the repository root and is not modified by this port.
+
+## Original assets
+
+The build workflow checks out the original SlimeKnights repository at pinned revision `3975c82d58b343fbc87e53919b211fb04ae42751` and imports both:
+
+- `src/main/resources/assets/tconstruct` — authored textures, language files, models and other assets.
+- `src/generated/resources/assets/tconstruct` — generated blockstates, models and generated assets.
+
+The generated resource directory is copied after the authored resources so generated definitions take precedence. The import is reproducible and retains the original MIT attribution in `LICENSE`. The importer deliberately does not copy Forge/Mantle Java code or the upstream data pack wholesale: Forge recipe, registry, loot and machine schemas need conversion to Horizon rather than blind copying.
+
+To import assets locally:
+
+```sh
+bash tools/import-upstream-assets.sh /path/to/TinkersConstruct horizon-port
+```
 
 ## Build
 
@@ -21,11 +36,11 @@ The package is written to `target/horizon-mod/tconstruct.hmod`. Install it in th
 
 ## Current differences and limitations
 
-- The first Seared Bricks recipe is a temporary vanilla-brick recipe. It is not yet the original seared-stone / smeltery progression.
-- The block currently uses a vanilla bricks texture. Original textures have not yet been converted to Horizon's current resource/model formats.
-- Tool crafting, material stats, modifiers, persistent tool data, Part Builder, Tool Station, fluids, casting, alloying and the smeltery are not implemented yet.
-- No Rust hook code is included yet; the first slice deliberately uses the simpler content route until the exact Horizon SDK and API surface are pinned and inspected.
+- The first Seared Bricks recipe is a temporary vanilla-brick recipe. It is not yet the original Seared Stone / Smeltery progression.
+- Original upstream art and resource definitions are imported into the build package, but some models and custom resource behaviours may need Horizon-specific adaptation.
+- Tool crafting, material stats, modifiers, persistent tool data, Part Builder, Tool Station, fluids, casting, alloying and the Smeltery are not implemented yet.
+- The engine-independent Rust tool rules are a prototype and are not yet connected to in-game items or hooks.
 
 ## Credits and licence
 
-Ported from Tinkers' Construct by SlimeKnights. Original project: https://github.com/SlimeKnights/TinkersConstruct. The original project states that its code, textures and binaries are MIT-licensed; see `LICENSE`. This port preserves the upstream copyright notice. Horizon is a separate project and is not affiliated with SlimeKnights.
+Ported from Tinkers' Construct by SlimeKnights. The original project states that its code, textures and binaries are MIT-licensed; see `LICENSE`. This port preserves the upstream copyright notice. Horizon is a separate project and is not affiliated with SlimeKnights.
