@@ -13,7 +13,7 @@ The source project is Tinkers' Construct 3.12.1 for Minecraft 1.20.1 / Forge 47.
 - Horizon manifest and the first content block, Seared Bricks.
 - Seared Bricks blockstate, model, item model, language entry, loot table and provisional recipe.
 - A GitHub Actions importer that checks out the pinned upstream source and imports the complete authored and generated `assets/tconstruct` resource trees into the package build.
-- Original textures, language files, models, blockstates and other resource assets are included in the generated package build; imported definitions still require compatibility review.
+- Original textures, language files, models, blockstates and other resource assets are included in the generated package build except namespace-root `Credits.txt` and `sounds.json`, which are excluded because Horizon's validator rejects them; imported definitions still require compatibility review.
 - Engine-independent Rust rules prototype for tool parts, materials, modifiers, durability and repair.
 - CI validates, builds and uploads the `.hmod` package.
 
@@ -27,7 +27,7 @@ Forge, Mantle, ForgeGradle, Java registries/events and mixins must be replaced b
 
 - Seared Bricks was tested in-game by the user and appeared correctly with no reported issue.
 - Earlier GitHub Actions run 12 passed Rust rule tests, Horizon tooling installation, content validation, package build and package validation.
-- The upstream asset import is now part of CI; its first run must still be checked for package size, unsupported resource formats and build errors.
+- The upstream asset import is part of CI. The first run exposed a Horizon validator restriction on namespace-root asset files; the importer now excludes `Credits.txt` and `sounds.json`, retaining provenance and MIT attribution separately. The corrected build still needs validation.
 - Tool rules are not yet connected to in-game items.
 - No Smeltery, casting, tool station, modifiers or complete tool gameplay is implemented.
 
