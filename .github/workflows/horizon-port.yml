@@ -34,6 +34,22 @@ jobs:
         run: cargo test --manifest-path horizon-port/rules/Cargo.toml
       - name: Install Horizon mod tooling
         run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Inspect pinned Horizon SDK for tool and menu APIs
+        run: |
+          cargo horizon-mod new /tmp/tconstruct-sdk-probe --template native --horizon ee172b7b26ebc080a62d0914363e5e3c4de68c84
+          echo '--- generated manifest ---'
+          cat /tmp/tconstruct-sdk-probe/horizon-mod.toml
+          echo '--- generated Cargo.toml ---'
+          cat /tmp/tconstruct-sdk-probe/Cargo.toml
+          echo '--- generated src/lib.rs ---'
+          cat /tmp/tconstruct-sdk-probe/src/lib.rs
+          cd /tmp/tconstruct-sdk-probe
+          for query in 'item damage' 'item stack component' 'menu crafting' 'block mining' 'tool modification'; do
+            echo "--- hooks: $query ---"
+            cargo horizon-mod hooks "$query" --all || true
+          done
+          echo '--- API symbols for item, menu, mining ---'
+          grep -R -n -E 'trait ItemPart|trait MenuPart|block_tool_modification|damage_item|struct ItemStack|enum ItemPlace' .horizon/sdk/api/crates | head -240
       - name: Validate content project
         working-directory: horizon-port
         run: cargo horizon-mod check
