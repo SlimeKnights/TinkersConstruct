@@ -17,9 +17,9 @@ Proof: `rule:`, `host:`, `played:`. No row is marked done until checked in Horiz
 | B1 | Seared Bricks exist as a placeable block and drop themselves when broken. | `data:` upstream `src/generated/resources/data/tconstruct/loot_tables/blocks/seared_bricks.json`; `docs:` upstream README describes the smeltery blocks. | Horizon block declaration, blockstate, model, item model, loot table. | Not run yet. | coded |
 | B2 | Seared Bricks can be crafted from four Seared Stone in a 2x2 grid. | `data:` upstream `src/generated/resources/data/tconstruct/recipes/smeltery/seared/seared_bricks_crafting.json`. | Horizon crafting recipe. | Current prototype instead uses vanilla bricks; exact input item is not ported yet. | adapted |
 | B3 | Seared Bricks can be crafted from four Seared Bricks (item) in a 2x2 grid. | `data:` upstream `src/generated/resources/data/tconstruct/recipes/smeltery/seared/seared_bricks_from_brick.json`. | Horizon crafting recipe after Seared Brick item exists. | None. | todo |
-| B4 | Tinkers tools are assembled from interchangeable parts and remain customizable. | `docs:` upstream README project description. | Rust item data/components and tool assembly logic; exact Horizon hooks/parts must be checked against a pinned SDK. | None. | todo |
-| B5 | Materials supply tool stats and traits. | `docs:` upstream public gameplay documentation: https://slimeknights.github.io/docs/gameplay/tinkers-construct-3/ | Data-driven material registry plus Rust rules. | None. | todo |
-| B6 | Modifiers change tool behaviour and tool data persists across save/reload. | `docs:` upstream public gameplay documentation: https://slimeknights.github.io/docs/gameplay/tinkers-construct-3/ | Rust item component/data model and server-side rules. | None. | todo |
+| B4 | A tool requires one head and one handle; duplicate required parts are rejected. | `assumed:` provisional model constraint pending comparison against in-game Tinkers behaviour. | Engine-independent Rust rules crate; later adapt to Horizon item data. | `rule:missing_parts_are_rejected`, `rule:duplicate_heads_are_rejected` (CI pending). | coded |
+| B5 | Tool head, handle and binding contribute to durability, mining speed, damage and harvest level. | `docs:` upstream public gameplay documentation: https://slimeknights.github.io/docs/gameplay/tinkers-construct-3/; exact arithmetic is `assumed:` in this prototype. | Engine-independent Rust stat calculator; values are explicitly provisional. | `rule:assembled_tool_uses_all_required_parts` (CI pending). | coded |
+| B6 | Reinforced, Haste and Sharp prototype modifiers change durability, mining speed and damage. | `assumed:` simple additive prototype modifiers; not yet claimed to match original slot costs or values. | Engine-independent Rust rules crate; persistence still requires Horizon item components/attachments. | `rule:modifiers_change_stats`, `rule:damage_and_repair_are_bounded` (CI pending). | coded |
 | B7 | Part Builder and Tool Station provide the core tool crafting/editing loop. | `docs:` upstream public gameplay documentation: https://slimeknights.github.io/docs/gameplay/tinkers-construct-3/ | Menus, recipes and server-side Rust logic; inspect exact menu API before implementation. | None. | todo |
 | B8 | Smeltery melts materials, supports alloys and casts parts/ingots. | `docs:` upstream README and gameplay documentation. | Fluid capability, block entities, multiblock and custom recipe logic. | None. | todo |
 
@@ -49,7 +49,9 @@ Only builds that were checked.
 
 | What | What goes wrong if nobody returns to it |
 |---|---|
+| Tool arithmetic is a provisional model, not verified Tinkers 3.12.1 arithmetic. | Balance and material traits will differ until each stat is measured or documented. |
 | Current recipe uses vanilla bricks as a temporary input. | Progression differs from the original and is not suitable as a faithful release. |
 | Block currently reuses the vanilla bricks texture. | Visual fidelity is incomplete; original textures need conversion to Horizon's current model/atlas format. |
-| No actual tool data model or tool station implementation yet. | The defining Tinkers tool-building experience is absent. |
+| Tool rules crate is not connected to Horizon item components or a menu. | The model can be unit-tested but has no effect in a running game. |
+| No actual tool station implementation yet. | The defining Tinkers tool-building experience is absent. |
 | No Horizon SDK pin or runtime test. | Code hooks cannot be claimed to compile or work in game. |
