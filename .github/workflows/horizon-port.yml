@@ -49,7 +49,15 @@ jobs:
             cargo horizon-mod hooks "$query" --all || true
           done
           echo '--- API symbols for item, menu, mining ---'
-          grep -R -n -E 'trait ItemPart|trait MenuPart|block_tool_modification|damage_item|struct ItemStack|enum ItemPlace' .horizon/sdk/api/crates | head -240
+          echo '--- API source tree ---'
+          find .horizon/sdk/api/crates/horizon-mod-api -maxdepth 4 -type f | sort | head -160
+          echo '--- ItemPart and MenuPart definitions ---'
+          grep -R -n -E 'ItemPart|MenuPart|trait .*Part|fn damage_item|fn destroy_progress|fn can_harvest_block|fn item_attribute_modifier' .horizon/sdk/api/crates/horizon-mod-api .horizon/sdk/api/crates/horizon-mod-vocab | head -300
+          echo '--- Native registrar and item API docs ---'
+          cargo horizon-mod hooks 'ItemPart' --all || true
+          cargo horizon-mod hooks 'MenuPart' --all || true
+          cargo horizon-mod hooks 'item attribute modifier' --all || true
+          cargo horizon-mod hooks 'can harvest block' --all || true
       - name: Validate content project
         working-directory: horizon-port
         run: cargo horizon-mod check
