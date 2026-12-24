@@ -1,68 +1,43 @@
 # Tinkers' Construct — Horizon port status
 
-This directory is the new Horizon port workstream. The original Forge project remains untouched at the repository root.
+The port is isolated in `horizon-port/`; the original Forge project at the repository root is untouched.
 
-## Audit result (2026-12-24)
+## Audit result
 
-The existing `1.20.1` branch is the upstream Java/Forge Tinkers' Construct source, not a Rust port:
-- It is a fork of `SlimeKnights/TinkersConstruct`.
-- Its head is `3975c82d58b343fbc87e53919b211fb04ae42751`, which is also the upstream repository's current head at the time of this audit.
-- The branch uses Gradle, ForgeGradle, Java 17, Minecraft 1.20.1 and Forge 47.4.0.
-- The repository has no Rust source files, Cargo manifest/lockfile, Horizon mod manifest, or Horizon mod package.
-- There are no GitHub Actions workflow runs, pull requests, or issues in this fork.
+The original `1.20.1` branch is the upstream Java/Forge Tinkers' Construct source, not a Rust port. Its head was the upstream head at audit time, and no Rust/Cargo/Horizon implementation from the earlier Copilot attempt was detectable in the repository.
 
-Therefore, the earlier Copilot attempt has not left a detectable implementation in this repository. No Java source has been converted yet.
+The source project is Tinkers' Construct 3.12.1 for Minecraft 1.20.1 / Forge 47.4.0 / Java 17. Its upstream README states that code, textures and binaries are MIT-licensed. The Horizon port carries the MIT notice and records `ported_from` metadata.
 
-## Target platform clarification
+## What has been added on `horizon-port`
 
-Horizon is a Rust rewrite of **Minecraft: Java Edition**, not Bedrock Edition. A Horizon mod is packaged as a `.hmod` and can contain:
-- a `horizon-mod.toml` manifest;
-- `assets/` and `data/` content;
-- Rust code using Horizon's mod API, compiled against the exact Horizon build SDK (or a WebAssembly build where suitable).
+- `horizon-mod.toml`: Horizon content-mod manifest using the original `tconstruct` namespace.
+- `data/tconstruct/horizon/block/seared_bricks.json`: first block declaration, based on the vanilla bricks block.
+- Blockstate, model, item model and English display name for Seared Bricks.
+- Block loot table.
+- A provisional 2x2 crafting recipe. It currently uses vanilla bricks as an explicit temporary adaptation; it does not yet reproduce the original Seared Stone / Seared Brick progression.
+- `PORT.md`: behaviour-by-behaviour evidence, status, API gaps and technical debt.
+- `README.md` and `LICENSE`: build instructions, current limitations and upstream attribution.
+- `.github/workflows/horizon-port.yml`: GitHub Actions job to install Horizon's mod tool, validate, package and upload the `.hmod` artifact.
 
-Forge classes, registries, events, mixins, Mantle APIs and ForgeGradle cannot be carried across as-is. They need to be mapped to Horizon content formats and mod API capabilities, or reimplemented.
+## Platform facts
 
-## Porting approach
+Horizon is a Rust rewrite of Minecraft: Java Edition, not Bedrock Edition. It does not load Forge jars or Java classes. A Horizon mod is a `.hmod` package containing a `horizon-mod.toml` manifest, assets/data, and optionally Rust code using the exact-build `horizon-mod-api` SDK (or a WebAssembly build).
 
-Keep this port isolated from the upstream Java sources. Do not delete or rewrite the original Forge project.
+Forge, Mantle, ForgeGradle, Java registries/events and mixins must be replaced by Horizon data formats, hooks, Parts, attachments, capabilities and menus. This is a behavioural rewrite, not a source-to-source translation.
 
-### Milestone 0 — repository and API foundation
-- [x] Preserve the original Forge source and history.
-- [x] Create an isolated `horizon-port/` workstream.
-- [x] Record the source/target compatibility findings.
-- [ ] Generate a fresh Horizon native-mod scaffold with `cargo horizon-mod new` using a supported SDK build.
-- [ ] Add a reproducible build/check workflow after the pinned SDK and toolchain are known.
+## Current verification
 
-### Milestone 1 — smallest playable vertical slice
-- [ ] Register one Tinkers material and its item(s).
-- [ ] Add a basic tool-part crafting path and a working tool assembly recipe.
-- [ ] Persist the assembled tool's material/stats as item data.
-- [ ] Add one modifier and verify it survives save/reload.
-- [ ] Add automated tests or a repeatable in-game test checklist.
+- GitHub files have been committed to `horizon-port` and fetched back to confirm their contents.
+- The GitHub Actions workflow file is present on the branch.
+- No Actions run was visible when checked, so the mod has **not** yet passed `cargo horizon-mod check`, packaging, or an in-game test.
+- The current content slice is a starting point only. It is not a complete or faithful gameplay port.
 
-### Milestone 2 — core Tinkers systems
-- [ ] Part Builder / pattern workflow.
-- [ ] Tool station and tool replacement/swapping.
-- [ ] Material traits and modifier slots.
-- [ ] Tool durability, mining speed, attack damage and harvest rules.
-- [ ] Repair and recycling.
+## Next implementation priorities
 
-### Milestone 3 — smeltery and content expansion
-- [ ] Fluids and molten-metal representation.
-- [ ] Smeltery multiblock, fuel, casting and alloying.
-- [ ] Seared/scorched blocks and related structures.
-- [ ] Expand materials, tools, modifiers, mobs and world content.
-- [ ] Balance, multiplayer checks, localization and documentation.
+1. Get the CI workflow to run and fix all Horizon manifest/content validation errors.
+2. Convert the remaining static Tinkers content into Horizon's current data formats, preserving namespaced IDs and attribution.
+3. Pin an available Horizon SDK, inspect the actual hook/Part/attachment/menu API, and implement persistent tool data and the material/stat rules.
+4. Implement a working tool-part → assembled tool → modifier loop, with rule tests and a Horizon in-game save/reload test.
+5. Add Part Builder, Tool Station, smeltery, fluids, casting, alloying, multiplayer behaviour and the remaining content in tested slices.
 
-## Porting rules
-
-1. Prefer Horizon's documented content formats for static blocks, items, recipes, tags, loot, models and textures.
-2. Use Rust hooks/parts only where gameplay needs logic that data files cannot express.
-3. Do not invent Forge compatibility shims or assume Mantle exists on Horizon.
-4. Port behavior, not Java class structure. Write a behavior specification and tests for each subsystem.
-5. Preserve upstream MIT notices and attribution for any reused code/assets. Keep a clear record of original versus newly written files.
-6. Pin every build to an exact Horizon SDK/build. A mod that compiles against one build is not automatically compatible with all builds.
-
-## Current status
-
-**Not yet a working mod.** This commit establishes the isolated port workstream and documents the audit. The next implementation task is to generate and verify the Horizon mod scaffold against a real supported SDK, then implement the first material-to-tool vertical slice.
+Never report a feature as complete merely because its source file exists. Use `PORT.md` to distinguish coded, adapted, tested and played behaviour.
