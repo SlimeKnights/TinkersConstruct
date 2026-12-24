@@ -23,6 +23,11 @@ rsync -a --exclude='/Credits.txt' --exclude='/sounds.json' \
 rsync -a --exclude='/Credits.txt' --exclude='/sounds.json' \
   "$SOURCE_ROOT/src/generated/resources/assets/tconstruct/" "$TARGET_ROOT/assets/tconstruct/"
 
+# Reconcile upstream's legacy frame IDs and three dangling slimy-mud model
+# parents with the actual resource tree. Keep this separate from the source copy
+# so upstream assets remain traceable and the adaptation is deterministic.
+python3 "$TARGET_ROOT/tools/adapt-upstream-assets.py"
+
 cat > "$TARGET_ROOT/UPSTREAM_ASSETS.txt" <<EOF
 Imported Tinkers' Construct assets
 Repository: https://github.com/SlimeKnights/TinkersConstruct
@@ -33,6 +38,9 @@ Excluded from the .hmod package because Horizon's current asset validator reject
 namespace-root files: Credits.txt and sounds.json. Credits and license attribution
 are retained in the port's LICENSE and this provenance file. Sound event mappings
 require a Horizon-specific adaptation before they can be included.
+Horizon adaptations: five frame blockstates now target the shipped frame model
+folder; three missing slimy-mud block model parents are supplied using the upstream
+slimy_cube template and explicit vanilla texture fallbacks.
 The upstream project and its assets are distributed under the MIT license.
 EOF
 
