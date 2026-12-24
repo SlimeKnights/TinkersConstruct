@@ -21,6 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out pinned upstream Tinkers' Construct assets
+        uses: actions/checkout@v4
+        with:
+          repository: SlimeKnights/TinkersConstruct
+          ref: 3975c82d58b343fbc87e53919b211fb04ae42751
+          path: upstream-tconstruct
+      - name: Import original Tinkers' Construct assets
+        run: bash horizon-port/tools/import-upstream-assets.sh upstream-tconstruct horizon-port
       - uses: dtolnay/rust-toolchain@stable
       - name: Test engine-independent tool rules
         run: cargo test --manifest-path horizon-port/rules/Cargo.toml
