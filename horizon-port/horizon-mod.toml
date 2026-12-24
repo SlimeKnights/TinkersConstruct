@@ -1,0 +1,13 @@
+id = "tconstruct"
+name = "Tinkers' Construct"
+version = "0.1.0"
+description = "A Horizon-native reimplementation of Tinkers' Construct. Work in progress."
+authors = ["SlimeKnights", "Horizon port contributors"]
+license = "MIT"
+license_url = "https://opensource.org/license/mit"
+homepage = "https://slimeknights.github.io/projects/#tinkers-construct"
+issues = "https://github.com/LutherRSM/TinkersConstruct-rust/issues"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+ported_from = { id = "tconstruct", version = "3.12.1+mc1.20.1", license = "MIT", url = "https://slimeknights.github.io/projects/#tinkers-construct" }
