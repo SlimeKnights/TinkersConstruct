@@ -1,0 +1,36 @@
+name: Horizon port checks
+
+on:
+  push:
+    branches: [horizon-port]
+    paths:
+      - "horizon-port/**"
+      - ".github/workflows/horizon-port.yml"
+  pull_request:
+    paths:
+      - "horizon-port/**"
+      - ".github/workflows/horizon-port.yml"
+  workflow_dispatch:
+
+jobs:
+  check-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Horizon mod tooling
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Validate content project
+        working-directory: horizon-port
+        run: cargo horizon-mod check
+      - name: Build .hmod package
+        working-directory: horizon-port
+        run: cargo horizon-mod build
+      - name: Validate packaged mod
+        working-directory: horizon-port
+        run: cargo horizon-mod check target/horizon-mod/tconstruct.hmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tconstruct-horizon-hmod
+          path: horizon-port/target/horizon-mod/tconstruct.hmod
+          if-no-files-found: error
