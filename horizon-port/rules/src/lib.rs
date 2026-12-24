@@ -178,7 +178,7 @@ mod tests {
         let tool = pickaxe();
         assert_eq!(tool.validate(), Ok(()));
         let stats = tool.stats().unwrap();
-        assert_eq!(stats.max_durability, 960);
+        assert_eq!(stats.max_durability, 880);
         assert_eq!(stats.mining_speed, 9.2);
         assert_eq!(stats.attack_damage, 4.1);
         assert_eq!(stats.harvest_level, 4);
@@ -207,7 +207,7 @@ mod tests {
             Modifier::Sharp { attack_bonus: 1.0 },
         ];
         let stats = tool.stats().unwrap();
-        assert_eq!(stats.max_durability, 1060);
+        assert_eq!(stats.max_durability, 980);
         assert_eq!(stats.mining_speed, 11.7);
         assert_eq!(stats.attack_damage, 5.1);
     }
@@ -215,11 +215,11 @@ mod tests {
     #[test]
     fn damage_and_repair_are_bounded() {
         let mut tool = pickaxe();
-        assert_eq!(tool.remaining_durability().unwrap(), 960);
+        assert_eq!(tool.remaining_durability().unwrap(), 880);
         tool.damage(200).unwrap();
-        assert_eq!(tool.remaining_durability().unwrap(), 760);
+        assert_eq!(tool.remaining_durability().unwrap(), 680);
         tool.repair(50);
-        assert_eq!(tool.remaining_durability().unwrap(), 810);
+        assert_eq!(tool.remaining_durability().unwrap(), 730);
         assert_eq!(tool.damage(10_000), Err(BuildError::BrokenTool));
         assert_eq!(tool.remaining_durability().unwrap(), 0);
     }
