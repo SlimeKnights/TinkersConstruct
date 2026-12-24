@@ -1,0 +1,6 @@
+{
+  "template": "minecraft:bricks",
+  "properties": {
+    "hardness": 3.0
+  }
+}
