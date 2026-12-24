@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Test engine-independent tool rules
+        run: cargo test --manifest-path horizon-port/rules/Cargo.toml
       - name: Install Horizon mod tooling
         run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
       - name: Validate content project
