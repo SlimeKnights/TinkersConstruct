@@ -30,8 +30,9 @@ Forge, Mantle, ForgeGradle, Java registries/events and mixins must be replaced b
 - GitHub files have been committed to `horizon-port` and fetched back to confirm their contents.
 - The GitHub Actions workflow file is present on the branch.
 - GitHub Actions run 7 successfully compiled and passed all five engine-independent Rust tool-rule tests.
-- Horizon mod-tool installation and the content `check` / `.hmod` packaging steps are still running or pending; no successful package validation has been recorded yet.
-- No in-game test has been performed.
+- GitHub Actions run 12 completed successfully: Rust rule tests, Horizon mod-tool installation, content validation, `.hmod` build, packaged-mod validation and artifact upload all passed.
+- The generated `tconstruct-horizon-hmod` artifact is available from the run page.
+- No in-game test has been performed; successful packaging is not proof of gameplay compatibility.
 - The current content slice is a starting point only. It is not a complete or faithful gameplay port.
 
 ## Next implementation priorities
