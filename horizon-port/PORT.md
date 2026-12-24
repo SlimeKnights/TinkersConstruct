@@ -43,7 +43,7 @@ Only builds that were checked.
 
 | Build | `check` and `fits` | Tests | Played |
 |---|---|---|---|
-| Horizon Nightly 2026-12-24, SDK build `ee172b7b26ebc080a62d0914363e5e3c4de68c84` | Content check/package still pending in Actions. | 5/5 engine-independent rule tests passed in run 7; not an in-game test. | No. |
+| Horizon Nightly 2026-12-24, SDK build `ee172b7b26ebc080a62d0914363e5e3c4de68c84` | `cargo horizon-mod check`, `.hmod` build and packaged-mod check passed in Actions run 12. | 5/5 engine-independent Rust rule tests passed. | No in-game test yet. |
 
 ## Debt
 
