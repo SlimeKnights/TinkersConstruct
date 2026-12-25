@@ -43,13 +43,18 @@ def item_entry(name, max_stack_size, fallback_template):
     template = existing.get("template", fallback_template)
     return {"template": template, "max_stack_size": max_stack_size}
 
-def material_texture(texture, material="iron"):
-    """Resolve an upstream material texture template to its real authored PNG."""
+def material_texture(texture, preferred_material="iron"):
+    """Resolve a material texture template to an authored PNG variant."""
     namespace, resource = texture.split(":", 1) if ":" in texture else ("minecraft", texture)
-    candidate = ASSETS.parent / namespace / "textures" / (resource + f"_tconstruct_{material}.png")
-    if not candidate.is_file():
-        raise SystemExit(f"Missing {material} texture variant for {texture}: {candidate}")
-    return f"{namespace}:{resource}_tconstruct_{material}"
+    texture_dir = ASSETS.parent / namespace / "textures" / Path(resource).parent
+    stem = Path(resource).name
+    candidates = sorted(texture_dir.glob(stem + "_tconstruct_*.png"))
+    if not candidates:
+        raise SystemExit(f"No authored material texture variants found for {texture}")
+    preferred = texture_dir / f"{stem}_tconstruct_{preferred_material}.png"
+    chosen = preferred if preferred.is_file() else candidates[0]
+    relative = chosen.relative_to(ASSETS.parent / namespace / "textures").with_suffix("")
+    return f"{namespace}:{relative.as_posix()}"
 
 def static_compat_model(name, source_model, *, tool=False):
     """Bake an iron-material preview from TConstruct's dynamic Forge model.
