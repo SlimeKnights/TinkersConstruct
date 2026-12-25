@@ -32,6 +32,45 @@ def item_id(value):
 def title(identifier):
     return " ".join(word.capitalize() for word in identifier.split("_"))
 
+def item_entry(name, max_stack_size, fallback_template):
+    """Keep the base item behavior required by Horizon's schema.
+
+    The visible model is independently overridden to the original upstream
+    TConstruct model below, so this template does not select a vanilla texture.
+    """
+    path = DATA / "horizon/item" / f"{name}.json"
+    existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    template = existing.get("template", fallback_template)
+    return {"template": template, "max_stack_size": max_stack_size}
+
+def fallback_tool_template(name):
+    key = name.lower()
+    if any(x in key for x in ("helmet", "head_armor")):
+        return "minecraft:iron_helmet"
+    if any(x in key for x in ("chestplate", "chest_armor")):
+        return "minecraft:iron_chestplate"
+    if any(x in key for x in ("leggings", "leg_armor")):
+        return "minecraft:iron_leggings"
+    if any(x in key for x in ("boots", "feet_armor")):
+        return "minecraft:iron_boots"
+    if "shield" in key:
+        return "minecraft:shield"
+    if "bow" in key:
+        return "minecraft:bow"
+    if "crossbow" in key:
+        return "minecraft:crossbow"
+    if "trident" in key:
+        return "minecraft:trident"
+    if any(x in key for x in ("sword", "blade", "cleaver", "dagger")):
+        return "minecraft:iron_sword"
+    if any(x in key for x in ("axe", "kama", "scythe")):
+        return "minecraft:iron_axe"
+    if any(x in key for x in ("shovel", "excavator", "mattock")):
+        return "minecraft:iron_shovel"
+    if any(x in key for x in ("hoe",)):
+        return "minecraft:iron_hoe"
+    return "minecraft:iron_pickaxe"
+
 # Every authored tool definition is included; test fixtures are excluded.
 tool_defs = {}
 for path in sorted(DEFS.glob("*.json")):
@@ -60,7 +99,7 @@ for name in sorted(parts):
     model_file = ASSETS / "models/item" / f"{name}.json"
     if not model_file.is_file():
         raise SystemExit(f"Missing upstream part model: {model_file}")
-    write(DATA / "horizon/item" / f"{name}.json", {"max_stack_size": 64})
+    write(DATA / "horizon/item" / f"{name}.json", item_entry(name, 64, "minecraft:iron_ingot"))
     write(ASSETS / "items" / f"{name}.json", {
         "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
     })
@@ -76,7 +115,7 @@ for name in sorted(tool_defs):
     model_file = ASSETS / "models/item" / f"{model_id}.json"
     if not model_file.is_file():
         raise SystemExit(f"Missing original upstream tool model for {name}: {model_file}")
-    write(DATA / "horizon/item" / f"{name}.json", {"max_stack_size": 1})
+    write(DATA / "horizon/item" / f"{name}.json", item_entry(name, 1, fallback_tool_template(name)))
     write(ASSETS / "items" / f"{name}.json", {
         "model": {"type": "minecraft:model", "model": f"tconstruct:item/{model_id}"}
     })
