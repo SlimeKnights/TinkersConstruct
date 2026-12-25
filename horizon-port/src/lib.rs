@@ -5,7 +5,7 @@ mod registry;
 
 use registry::RuntimeRegistry;
 
-const RUNTIME_REGISTRY: &str = include_str!("../data/tconstruct/tinkering/tool_runtime_registry.json");
+const RUNTIME_REGISTRY: &str = include_str!("runtime_registry.json");
 
 #[derive(Default)]
 struct TinkersConstruct;
