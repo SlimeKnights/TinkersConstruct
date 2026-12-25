@@ -232,3 +232,5 @@ cp -a "$SDK_DIR" pluto_lib/.horizon/sdk
 # Keep the dependency contract in the manifests only. Horizon's staging
 # tool adds the physical ../pluto_lib Cargo edge for Tinkers.
 grep -q '^pluto_lib = ">=1.0.0"$' horizon-port/horizon-mod.toml
+
+# Build-time SDK path bridging is handled by ci/cargo-sdk-link-wrapper.sh.
