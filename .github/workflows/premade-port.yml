@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out premade Tinkers implementation
+      - name: Check out premade Tinkers and PlutoLib sources
         uses: actions/checkout@v4
         with:
           repository: sofia-gros/horizon-mods
@@ -31,19 +31,27 @@ jobs:
         run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
       - name: Fetch the exact SDK used by the previous port
         run: cargo horizon-mod new /tmp/tconstruct-sdk --template native --horizon ee172b7b26ebc080a62d0914363e5e3c4de68c84
-      - name: Stage premade implementation against the pinned SDK
+      - name: Stage PlutoLib and Tinkers against the pinned SDK
         run: bash prepare-premade-port.sh upstream-horizon-mods /tmp/tconstruct-sdk/.horizon/sdk
-      - name: Compile and run crate tests
-        working-directory: horizon-port
+      - name: Test and compile PlutoLib core
+        working-directory: pluto_lib
         run: |
           cargo test
           cargo check
-      - name: Validate and package Horizon mod
+          cargo horizon-mod check
+          cargo horizon-mod build
+          cargo horizon-mod check target/horizon-mod/pluto_lib.hmod
+      - name: Stage, compile, and package Tinkers with PlutoLib
         working-directory: horizon-port
         run: |
           cargo horizon-mod check
           cargo horizon-mod build
           cargo horizon-mod check target/horizon-mod/tconstruct.hmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pluto-lib-horizon-26.4.1
+          path: pluto_lib/target/horizon-mod/pluto_lib.hmod
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: tinkers-construct-horizon-26.4.1-premade
