@@ -53,6 +53,14 @@ jobs:
           find .horizon/sdk/api/crates/horizon-mod-api -maxdepth 4 -type f | sort | head -160
           echo '--- ItemPart and MenuPart definitions ---'
           grep -R -n -E 'ItemPart|MenuPart|trait .*Part|fn damage_item|fn destroy_progress|fn can_harvest_block|fn item_attribute_modifier' .horizon/sdk/api/crates/horizon-mod-api .horizon/sdk/api/crates/horizon-mod-vocab | head -300
+          echo '--- Exact ItemPart trait and wear event definitions ---'
+          sed -n '13299,13675p' .horizon/sdk/api/crates/horizon-mod-vocab/generated/mod_api_generated.rs
+          echo '--- Exact menu trait definitions ---'
+          sed -n '14059,14216p' .horizon/sdk/api/crates/horizon-mod-vocab/generated/mod_api_generated.rs
+          echo '--- Item part registrar implementation ---'
+          sed -n '1,145p' .horizon/sdk/api/crates/horizon-mod-vocab/src/parts/items.rs
+          echo '--- Generated Hooks trait / registrar entrypoints ---'
+          grep -R -n -E 'pub trait Hooks|pub fn hooks|fn register\(|fn item_part\(' .horizon/sdk/api/crates/horizon-mod-api/src .horizon/sdk/api/crates/horizon-mod-vocab/src | head -180
           echo '--- Native registrar and item API docs ---'
           cargo horizon-mod hooks 'ItemPart' --all || true
           cargo horizon-mod hooks 'MenuPart' --all || true
