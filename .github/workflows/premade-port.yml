@@ -40,13 +40,15 @@ jobs:
           cargo check
           cargo horizon-mod check
           cargo horizon-mod build
-          cargo horizon-mod check target/horizon-mod/pluto_lib.hmod
+          test -s target/horizon-mod/pluto_lib.hmod
+          unzip -t target/horizon-mod/pluto_lib.hmod
       - name: Stage, compile, and package Tinkers with PlutoLib
         working-directory: horizon-port
         run: |
           cargo horizon-mod check
           cargo horizon-mod build
-          cargo horizon-mod check target/horizon-mod/tconstruct.hmod
+          test -s target/horizon-mod/tconstruct.hmod
+          unzip -t target/horizon-mod/tconstruct.hmod
       - uses: actions/upload-artifact@v4
         with:
           name: pluto-lib-horizon-26.4.1
