@@ -24,7 +24,27 @@ ensure_sdk_link() {
 
 stage_dir="$(pwd -P)"
 ensure_sdk_link "$stage_dir"
-ensure_sdk_link "$stage_dir/../pluto_lib"
+
+# cargo-horizon-mod compiles Tinkers from an isolated stage directory. Its
+# Cargo.toml still declares PlutoLib as ../pluto_lib, but the staging tool
+# does not stage sibling mod source directories. Restore that exact sibling
+# path to the checked-out PlutoLib project before invoking Cargo.
+if [[ -n "${GITHUB_WORKSPACE:-}" && "$stage_dir" == */stage/tconstruct ]]; then
+  pluto_source="$GITHUB_WORKSPACE/pluto_lib"
+  pluto_stage="$stage_dir/../pluto_lib"
+  if [[ ! -f "$pluto_source/Cargo.toml" ]]; then
+    echo "PlutoLib source manifest missing: $pluto_source/Cargo.toml" >&2
+    exit 4
+  fi
+  if [[ ! -e "$pluto_stage" && ! -L "$pluto_stage" ]]; then
+    ln -s "$pluto_source" "$pluto_stage"
+  fi
+  if [[ ! -f "$pluto_stage/Cargo.toml" ]]; then
+    echo "Staged PlutoLib dependency path is not usable: $pluto_stage" >&2
+    exit 5
+  fi
+  ensure_sdk_link "$pluto_stage"
+fi
 
 real_cargo="${HORIZON_REAL_CARGO:-cargo}"
 exec "$real_cargo" "$@"
