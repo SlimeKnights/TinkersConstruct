@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+tconstruct-horizon-rules = { path = "../tool-rules" }
