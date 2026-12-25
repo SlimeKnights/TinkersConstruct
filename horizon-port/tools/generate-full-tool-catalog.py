@@ -136,8 +136,61 @@ for name, definition in tool_defs.items():
 
 # Preserve existing exact part IDs from the previous catalog while upstream
 # tool definitions supply the canonical parts used by craftable tools.
-parts.update({"repair_kit", "helmet_plating", "chestplate_plating", "leggings_plating",
-              "boots_plating", "maille", "laces", "shell", "ribcage", "shield_core"})
+# Complete registry from upstream TinkerToolParts, including parts not used
+# by a currently enabled tool definition (bows, ammo, armor, and slimesuit).
+parts.update({
+    "repair_kit", "helmet_plating", "chestplate_plating", "leggings_plating",
+    "boots_plating", "maille", "laces", "shell", "ribcage", "shield_core",
+    "bow_limb", "bow_grip", "bowstring", "arrow_head", "arrow_shaft",
+    "fletching", "large_plate", "fake_ingot",
+})
+
+# Preserve every upstream material stat file and build a per-item stat index.
+# This gives each part its complete material-specific stats, not a guessed
+# generic durability value. Statless parts are explicitly marked as such.
+PART_STAT_TYPES = {
+    "pick_head": "head", "hammer_head": "head", "small_axe_head": "head",
+    "broad_axe_head": "head", "small_blade": "head", "broad_blade": "head",
+    "adze_head": "head", "large_plate": "head",
+    "tool_handle": "handle", "tough_handle": "handle",
+    "bow_limb": "limb", "bow_grip": "grip",
+    "tool_binding": "binding", "tough_binding": "binding",
+    "boots_plating": "plating_boots", "chestplate_plating": "plating_chestplate",
+    "helmet_plating": "plating_helmet", "leggings_plating": "plating_leggings",
+    "bowstring": "bowstring", "arrow_head": "arrow_head",
+    "arrow_shaft": "arrow_shaft", "fletching": "fletching",
+    "maille": "maille", "shield_core": "shield_core",
+    "repair_kit": "repair_kit", "ribcage": "ribcage",
+    "shell": "shell", "laces": "laces",
+}
+UPSTREAM_STATS = UPSTREAM / "src/generated/resources/data/tconstruct/tinkering/materials/stats"
+stats_dir = DATA / "tinkering/materials/stats"
+material_stats = {}
+for stats_file in sorted(UPSTREAM_STATS.glob("*.json")):
+    stats = json.loads(stats_file.read_text(encoding="utf-8"))
+    material_stats[stats_file.stem] = stats.get("stats", {})
+    write(stats_dir / stats_file.name, stats)
+
+part_stats = {}
+for part in sorted(parts):
+    stat_type = PART_STAT_TYPES.get(part)
+    by_material = {}
+    if stat_type:
+        key = f"tconstruct:{stat_type}"
+        for material, stats in material_stats.items():
+            if key in stats:
+                by_material[material] = stats[key]
+    part_stats[part] = {
+        "item_name": title(part),
+        "stat_type": stat_type,
+        "statless": not bool(by_material),
+        "material_stats": by_material,
+    }
+write(DATA / "tinkering/part_stats.json", {
+    "upstream_revision": "3975c82d58b343fbc87e53919b211fb04ae42751",
+    "parts": part_stats,
+    "materials_with_stats": sorted(material_stats),
+})
 
 # Never substitute vanilla item models. Every part/tool points at the
 # original Tinkers' Construct item model imported from the pinned upstream tree.
@@ -197,7 +250,9 @@ write(ROOT / "FULL_TOOL_CATALOG.json", {
     "parts": sorted(parts),
     "tool_count": len(tool_defs),
     "part_count": len(parts),
+    "material_stat_count": len(material_stats),
+    "part_stat_types": PART_STAT_TYPES,
     "source_definitions": [f"data/tconstruct/tinkering/tool_definitions/{x}.json" for x in sorted(tool_defs)],
     "rendering_note": "Tool and part item references use Horizon-compatible static layered models built from original upstream iron-material TConstruct textures. Dynamic per-material tool rendering and Forge/Mantle recipe/runtime adapters are still required."
 })
-print(f"Generated complete upstream catalog: {len(tool_defs)} tool definitions and {len(parts)} unique part IDs.")
+print(f"Generated complete upstream catalog: {len(tool_defs)} tool definitions, {len(parts)} unique parts, and {len(material_stats)} material stat files.")
