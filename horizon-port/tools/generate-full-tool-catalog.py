@@ -64,13 +64,21 @@ for name in sorted(parts):
     write(ASSETS / "items" / f"{name}.json", {
         "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
     })
+# Some upstream tool-definition IDs intentionally differ from their authored
+# item-model IDs. Resolve those against the original TConstruct model assets;
+# this is an alias to an upstream model, never a vanilla fallback.
+TOOL_MODEL_ALIASES = {
+    "slime_chestplate": "slimy_chestplate",
+}
+
 for name in sorted(tool_defs):
-    model_file = ASSETS / "models/item" / f"{name}.json"
+    model_id = TOOL_MODEL_ALIASES.get(name, name)
+    model_file = ASSETS / "models/item" / f"{model_id}.json"
     if not model_file.is_file():
-        raise SystemExit(f"Missing upstream tool model: {model_file}")
+        raise SystemExit(f"Missing original upstream tool model for {name}: {model_file}")
     write(DATA / "horizon/item" / f"{name}.json", {"max_stack_size": 1})
     write(ASSETS / "items" / f"{name}.json", {
-        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
+        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{model_id}"}
     })
 
 # Merge, do not replace, language entries from the earlier block/tool generator.
