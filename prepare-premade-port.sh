@@ -202,6 +202,52 @@ for path in (
         raise SystemExit(f"{path} still references horizon_core")
 PY
 
+# Keep JSON owned by the public mod API at the event boundary, and convert
+# through JSON text before handing it to PlutoLib's independently compiled
+# pure API. The two serde_json crate instances are distinct Rust types.
+python3 - <<'PY'
+from pathlib import Path
+
+file = Path("pluto_lib/src/behavior/loot.rs")
+source = file.read_text(encoding="utf-8")
+
+old = '''    let context = loot_api_v2::LootFunctionContext {
+        kind: event.kind.to_owned(),
+        data: event.data.clone(),
+'''
+new = '''    let Ok(data) = serde_json::from_str(&event.data.to_string()) else {
+        return;
+    };
+    let context = loot_api_v2::LootFunctionContext {
+        kind: event.kind.to_owned(),
+        data,
+'''
+if old not in source:
+    raise SystemExit("loot_function JSON boundary did not match")
+source = source.replace(old, new)
+
+old = '''pub fn loot_table_load(event: &mut mod_api::LootTableLoadEvent<'_>) {
+    let edited = loot_api_v2::modify(event.id, event.table.clone());
+    *event.table = edited;
+}
+'''
+new = '''pub fn loot_table_load(event: &mut mod_api::LootTableLoadEvent<'_>) {
+    let Ok(table) = serde_json::from_str(&event.table.to_string()) else {
+        return;
+    };
+    let edited = loot_api_v2::modify(event.id, table);
+    let Ok(edited) = mod_api::serde_json::from_str(&edited.to_string()) else {
+        return;
+    };
+    *event.table = edited;
+}
+'''
+if old not in source:
+    raise SystemExit("loot_table_load JSON boundary did not match")
+source = source.replace(old, new)
+file.write_text(source, encoding="utf-8", newline="\\n")
+PY
+
 # Re-pin both native packages to the exact SDK requested for this port.
 python3 - <<'PY'
 from pathlib import Path
