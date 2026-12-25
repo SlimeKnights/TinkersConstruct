@@ -34,6 +34,8 @@ manifest = manifest.replace(
     ""
 )
 cargo.write_text(manifest, encoding="utf-8", newline="\n")
+if "horizon-core =" in manifest:
+    raise SystemExit("PlutoLib must use the mod API attachment surface, not horizon-core directly")
 
 file = Path("pluto_lib/src/behavior/player_ops.rs")
 source = file.read_text(encoding="utf-8")
