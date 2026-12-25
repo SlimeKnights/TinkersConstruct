@@ -1,4 +1,6 @@
 //! Engine-independent Tinkers tool rules.
+
+pub mod engine;
 //!
 //! This crate is deliberately separate from Horizon's mod API. It gives us a
 //! fast, testable place to settle tool data and arithmetic before adapting the
