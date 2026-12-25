@@ -73,12 +73,10 @@ jobs:
           cargo horizon-mod hooks 'MenuPart' --all || true
           cargo horizon-mod hooks 'item attribute modifier' --all || true
           cargo horizon-mod hooks 'can harvest block' --all || true
+      - name: Embed generated runtime registry in Rust source
+        run: python3 horizon-port/tools/embed-runtime-registry.py
       - name: Compile native Horizon implementation against pinned SDK
         run: |
-          # cargo-horizon-mod stages the Rust source tree but not the project data/
-          # directory. Embed the generated runtime registry beside lib.rs so both
-          # the normal workspace build and the staged native package can include it.
-          cp horizon-port/data/tconstruct/tinkering/tool_runtime_registry.json horizon-port/src/runtime_registry.json
           mkdir -p horizon-port/.horizon
           cp -a /tmp/tconstruct-sdk-probe/.horizon/sdk horizon-port/.horizon/sdk
           cargo test --manifest-path horizon-port/Cargo.toml

@@ -2,10 +2,10 @@
 use mod_api::{self, ClientHost, Hooks, ItemPart, Registrar, RegistrationContext, Text, TooltipEvent};
 mod engine;
 mod registry;
+mod runtime_registry;
 
 use registry::RuntimeRegistry;
-
-const RUNTIME_REGISTRY: &str = include_str!("runtime_registry.json");
+use runtime_registry::RUNTIME_REGISTRY;
 
 #[derive(Default)]
 struct TinkersConstruct;
