@@ -245,7 +245,7 @@ new = '''pub fn loot_table_load(event: &mut mod_api::LootTableLoadEvent<'_>) {
 if old not in source:
     raise SystemExit("loot_table_load JSON boundary did not match")
 source = source.replace(old, new)
-file.write_text(source, encoding="utf-8", newline="\\n")
+file.write_text(source, encoding="utf-8")
 PY
 
 # Re-pin both native packages to the exact SDK requested for this port.
