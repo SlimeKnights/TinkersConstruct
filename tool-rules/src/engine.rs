@@ -24,7 +24,7 @@ pub enum StatOperation {
     Tier(u8),
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct StatAccumulator {
     base: f64,
     additive: f64,
@@ -32,6 +32,19 @@ pub struct StatAccumulator {
     multiplier: f64,
     tier: Option<u8>,
     initialized: bool,
+}
+
+impl Default for StatAccumulator {
+    fn default() -> Self {
+        Self {
+            base: 0.0,
+            additive: 0.0,
+            percent: 0.0,
+            multiplier: 1.0,
+            tier: None,
+            initialized: false,
+        }
+    }
 }
 
 impl StatAccumulator {
@@ -51,7 +64,6 @@ impl StatAccumulator {
                 self.initialized = true;
             }
             StatOperation::Multiply(value) => {
-                self.multiplier = if self.initialized { self.multiplier } else { 1.0 };
                 self.multiplier *= value;
                 self.initialized = true;
             }
@@ -62,8 +74,7 @@ impl StatAccumulator {
     }
 
     pub fn finish(&self) -> f64 {
-        let multiplier = if self.initialized && self.multiplier == 0.0 { 1.0 } else { self.multiplier };
-        (self.base + self.additive) * (1.0 + self.percent) * multiplier
+        (self.base + self.additive) * (1.0 + self.percent) * self.multiplier
     }
 
     pub fn tier(&self) -> Option<u8> {
@@ -336,7 +347,7 @@ impl ToolStack {
         result.repair_materials = repair_materials;
         self.volatile_data.clear();
         self.volatile_data.insert("tconstruct:rarity".into(), rarity as i64);
-        self.volatile_data.insert("tconstruct:shiny".into(), i64::from(shiny));
+        self.volatile_data.insert("tconstruct:shiny".into(), if shiny { 1 } else { 0 });
         if self.damage >= result.max_durability {
             self.damage = result.max_durability;
             self.broken = true;
