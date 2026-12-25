@@ -142,7 +142,7 @@ parts.update({
     "repair_kit", "helmet_plating", "chestplate_plating", "leggings_plating",
     "boots_plating", "maille", "laces", "shell", "ribcage", "shield_core",
     "bow_limb", "bow_grip", "bowstring", "arrow_head", "arrow_shaft",
-    "fletching", "large_plate", "fake_ingot",
+    "fletching", "large_plate",
 })
 
 # Preserve every upstream material stat file and build a per-item stat index.
