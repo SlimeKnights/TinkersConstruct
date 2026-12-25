@@ -58,7 +58,7 @@ def model_for(template):
     return template.replace("minecraft:", "minecraft:item/")
 for name, (template, _display) in parts.items():
     write_json(DATA / "horizon" / "item" / f"{name}.json", {
-        "template": template, "components": {"minecraft:max_stack_size": 64}
+        "template": template, "max_stack_size": 64
     })
     write_json(ASSETS / "items" / f"{name}.json", {
         "model": {"type": "minecraft:model", "model": model_for(template)}
