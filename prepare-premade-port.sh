@@ -17,75 +17,22 @@ rm -rf horizon-port pluto_lib
 cp -a "$UPSTREAM/tconstruct-horizon" horizon-port
 cp -a "$UPSTREAM/pluto-lib-horizon" pluto_lib
 
-# Port PlutoLib's engine-only imports onto the new SDK's public mod_api
-# vocabulary. The packaged SDK exposes Compound/Tag/RandomSource through
-# mod_api, but intentionally does not ship horizon-core as a standalone
-# crate. Keeping a direct horizon-core path dependency breaks staged builds.
+# The pinned SDK includes horizon-core as a sibling crate. PlutoLib uses its
+# NBT types directly, so retain the upstream path dependency and adapt only
+# the remaining source references that the previous compile identified.
 python3 - <<'PY'
 from pathlib import Path
-import re
 
-cargo = Path("pluto_lib/Cargo.toml")
-manifest = cargo.read_text(encoding="utf-8")
-manifest, count = re.subn(
-    r'(?m)^horizon-core = \{ path = "\.horizon/sdk/api/crates/horizon-core" \}\n',
-    '',
-    manifest,
-)
-if count != 1:
-    raise SystemExit(f"{cargo}: expected exactly one direct horizon-core dependency, removed {count}")
-cargo.write_text(manifest, encoding="utf-8", newline="\n")
-
-def edit(path, pairs):
-    file = Path(path)
-    source = file.read_text(encoding="utf-8")
-    for old, new in pairs:
-        if old not in source:
-            raise SystemExit(f"{path}: expected source fragment not found: {old!r}")
-        source = source.replace(old, new)
-    file.write_text(source, encoding="utf-8", newline="\n")
-
-edit("pluto_lib/src/behavior/convert.rs", [
-    ("use horizon_core::nbt::{Compound, JavaString, Tag};", "use mod_api::{Compound, Tag};"),
-    ("fn key(name: &str) -> JavaString {\n    JavaString::from(name)\n}", "macro_rules! key { ($name:expr) => { ($name).into() }; }"),
-    ("JavaString::from(v.as_str())", "v.as_str().into()"),
-    ("JavaString::from(key.as_str())", "key.as_str().into()"),
-    ("JavaString::from(k)", "k.into()"),
-    ("JavaString::from(\"x\")", "\"x\".into()"),
-    ("key(name)", "key!(name)"),
-    ('key("minecraft:tool")', 'key!("minecraft:tool")'),
-    ('key("minecraft:attribute_modifiers")', 'key!("minecraft:attribute_modifiers")'),
-    ('key("minecraft:profile")', 'key!("minecraft:profile")'),
-    ('key("minecraft:map_id")', 'key!("minecraft:map_id")'),
-])
-
-edit("pluto_lib/src/behavior/player_ops.rs", [
-    ("data: &'a mut horizon_core::nbt::Compound", "data: &'a mut mod_api::Compound"),
-    ("use horizon_core::nbt::{JavaString, Tag};", "use mod_api::Tag;"),
-    ('JavaString::from("PlayerPersisted")', '"PlayerPersisted".into()'),
-    ('JavaString::from("pluto:attachments")', '"pluto:attachments".into()'),
-])
-
-edit("pluto_lib/src/behavior/recipes.rs", [
-    ("use horizon_core::nbt::Compound;", "use mod_api::Compound;"),
-    ("use horizon_core::nbt::{JavaString, Tag};", "use mod_api::Tag;"),
-    ("(JavaString::from(k), v)", "(k.into(), v)"),
-    ('JavaString::from("minecraft:iron_ingot")', '"minecraft:iron_ingot".into()'),
-])
-
-edit("pluto_lib/src/behavior/loot.rs", [
-    ("horizon_core::nbt::Tag::Compound", "mod_api::Tag::Compound"),
-])
-
-edit("pluto_lib/src/behavior/entity_actions.rs", [
-    ("horizon_core::nbt::Compound::default()", "mod_api::Compound::default()"),
-])
-
-edit("pluto_lib/src/behavior/world.rs", [
-    ("use horizon_core::random::RandomSource as _;", "use mod_api::RandomSource as _;"),
-])
+file = Path("pluto_lib/src/behavior/player_ops.rs")
+source = file.read_text(encoding="utf-8")
+source = source.replace("horizon_core::nbt::Compound", "horizon_core::nbt::Compound")
+source = source.replace("horizon_core::nbt::JavaString", "horizon_core::nbt::JavaString")
+source = source.replace("horizon_core::nbt::Tag", "horizon_core::nbt::Tag")
+# The player adapter's data argument was accidentally changed to mod_api::Compound;
+# use the SDK's concrete NBT compound type consistently with its JavaString keys.
+source = source.replace("data: &'a mut mod_api::Compound", "data: &'a mut horizon_core::nbt::Compound")
+file.write_text(source, encoding="utf-8", newline="\\n")
 PY
-
 # Re-pin both native packages to the exact SDK requested for this port.
 python3 - <<'PY'
 from pathlib import Path
