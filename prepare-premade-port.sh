@@ -36,7 +36,7 @@ for package in (Path("horizon-port"), Path("pluto_lib")):
         if old not in text:
             raise SystemExit(f"{manifest}: expected upstream pin not found: {old}")
         text = text.replace(old, new)
-    manifest.write_text(text, encoding="utf-8", newline="\\n")
+    manifest.write_text(text, encoding="utf-8", newline="\n")
 PY
 
 # Each project must contain the SDK at the path its Cargo.toml declares.
