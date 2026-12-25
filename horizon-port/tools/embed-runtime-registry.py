@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Embed the generated runtime registry in Rust source for Horizon staging.
-
-The Horizon launcher stages Rust source modules but not arbitrary JSON files
-from src/. A raw Rust string literal preserves the generated JSON verbatim.
-"""
+"""Embed the generated runtime registry in Rust source for Horizon staging."""
 import json
 from pathlib import Path
 
@@ -13,7 +9,7 @@ target = root / "src" / "runtime_registry.rs"
 payload = json.loads(source.read_text(encoding="utf-8"))
 literal = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
-# Pick a raw-string delimiter that cannot occur at the end of a quote in JSON.
+# Choose a Rust raw-string delimiter that cannot terminate inside the JSON.
 hashes = ""
 while '"' + hashes in literal:
     hashes += "#"
