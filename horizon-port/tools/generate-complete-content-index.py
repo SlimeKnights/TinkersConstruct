@@ -89,6 +89,8 @@ registry["parts"].update({
     "maille", "shield_core", "ribcage", "shell", "laces",
 })
 registry["items"].update(registry["parts"])
+# Every registered block has a block-item representation in the creative inventory.
+registry["items"].update(registry["blocks"])
 # Main tool catalog already includes 45 generated definitions; add all as items.
 defs = UPSTREAM / "src/generated/resources/data/tconstruct/tinkering/tool_definitions"
 tool_definitions = {}
