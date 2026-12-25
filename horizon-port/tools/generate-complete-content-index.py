@@ -190,8 +190,8 @@ catalog = {
         "recipes": "source counts inventoried; Forge serializers require Horizon-native conversion",
     },
 }
-write_json(DATA / "horizon" / "complete_content_catalog.json", catalog)
 write_json(ROOT / "COMPLETE_CONTENT_CATALOG.json", catalog)
+write_json(ROOT / "horizon-port" / "COMPLETE_CONTENT_CATALOG.json", catalog)
 
 # Validate every copied JSON document and ensure the inventory is non-empty.
 for family in ("definition", "stats", "traits"):
