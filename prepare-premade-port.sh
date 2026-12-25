@@ -25,14 +25,13 @@ from pathlib import Path
 
 cargo = Path("pluto_lib/Cargo.toml")
 manifest = cargo.read_text(encoding="utf-8")
-manifest = manifest.replace(
-    "# The same SDK's core crate, depended on directly (as horizon-mod-api\n"
-    "# itself does) because the event records name its NBT types\n"
-    "# (horizon_core::nbt::{Tag, Compound}) and mod_api does not re-export\n"
-    "# the crate. No other dependency was added for the behaviour phase.\n"
-    "horizon-core = { path = \".horizon/sdk/api/crates/horizon-core\" }\n",
-    ""
+import re
+manifest = re.sub(
+    r"(?ms)^# The same SDK's core crate, depended on directly.*?^horizon-core = \{[^\n]*\}\n",
+    "",
+    manifest,
 )
+manifest = re.sub(r"(?m)^horizon-core\s*=.*\n", "", manifest)
 cargo.write_text(manifest, encoding="utf-8", newline="\n")
 if "horizon-core =" in manifest:
     raise SystemExit("PlutoLib must use the mod API attachment surface, not horizon-core directly")
