@@ -148,7 +148,7 @@ source = source.replace('JavaString::from(k)', 'k.into()')
 source = source.replace('JavaString::from("x")', '"x".into()')
 import re
 source = re.sub(r'key\(("[^"]+")\)', r'\1.into()', source)
-if "key(\\"minecraft:" in source:
+if 'key("minecraft:' in source:
     raise SystemExit("convert.rs still calls the removed key helper")
 if "horizon_core" in source or "JavaString" in source or "fn key(" in source:
     raise SystemExit("convert.rs still contains private NBT types or the old key helper")
