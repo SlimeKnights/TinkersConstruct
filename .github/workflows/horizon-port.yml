@@ -66,6 +66,11 @@ jobs:
           cargo horizon-mod hooks 'MenuPart' --all || true
           cargo horizon-mod hooks 'item attribute modifier' --all || true
           cargo horizon-mod hooks 'can harvest block' --all || true
+      - name: Compile native Horizon implementation against pinned SDK
+        run: |
+          mkdir -p horizon-port/.horizon
+          cp -a /tmp/tconstruct-sdk-probe/.horizon/sdk horizon-port/.horizon/sdk
+          cargo check --manifest-path horizon-port/Cargo.toml
       - name: Validate content project
         working-directory: horizon-port
         run: cargo horizon-mod check
