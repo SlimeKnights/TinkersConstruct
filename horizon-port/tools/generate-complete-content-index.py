@@ -137,6 +137,25 @@ for family in ("common", "tools", "smeltery", "tables", "modifiers"):
     else:
         recipe_counts[family] = 0
 
+# Emit one runtime-facing registry document for the native Rust engine.
+# The source files remain alongside it for auditing and compatibility.
+runtime_materials = {}
+for stats_file in sorted((DATA / "tinkering" / "materials" / "stats").glob("*.json")):
+    runtime_materials[stats_file.stem] = read_json(stats_file).get("stats", {})
+runtime_traits = {}
+for traits_file in sorted((DATA / "tinkering" / "materials" / "traits").glob("*.json")):
+    runtime_traits[traits_file.stem] = read_json(traits_file)
+runtime_definitions = {}
+for definition_file in sorted((DATA / "tinkering" / "materials" / "definition").glob("*.json")):
+    runtime_definitions[definition_file.stem] = read_json(definition_file)
+write_json(DATA / "tinkering" / "tool_runtime_registry.json", {
+    "upstream_revision": REV,
+    "tool_definitions": tool_definitions,
+    "material_definitions": runtime_definitions,
+    "material_stats": runtime_materials,
+    "material_traits": runtime_traits,
+})
+
 # Audit upstream authored/generated item models so the next renderer pass can
 # distinguish existing art from missing model assets.
 model_root = UPSTREAM / "src/generated/resources/assets/tconstruct/models/item"
