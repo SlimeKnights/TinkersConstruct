@@ -32,7 +32,7 @@ manifest = re.sub(
     manifest,
 )
 manifest = re.sub(r"(?m)^horizon-core\s*=.*\n", "", manifest)
-cargo.write_text(manifest, encoding="utf-8", newline="\n")
+cargo.write_text(manifest, encoding="utf-8")
 if "horizon-core =" in manifest:
     raise SystemExit("PlutoLib must use the mod API attachment surface, not horizon-core directly")
 
@@ -114,7 +114,7 @@ new_set = '''    fn attachment_set(&mut self, player: u128, id: &str, json: &str
 if old_set not in source:
     raise SystemExit("attachment_set source block did not match")
 source = source.replace(old_set, new_set)
-file.write_text(source, encoding="utf-8", newline="\n")
+file.write_text(source, encoding="utf-8")
 PY
 
 # Port the remaining game-internal types to the public mod_api vocabulary.
@@ -129,7 +129,7 @@ def replace(path, old, new):
     if old not in source:
         raise SystemExit(f"{file}: expected source fragment not found: {old!r}")
     source = source.replace(old, new)
-    file.write_text(source, encoding="utf-8", newline="\n")
+    file.write_text(source, encoding="utf-8")
 
 # NBT values are part of mod_api's supported vocabulary, not a direct
 # dependency on Horizon's private engine crate.
@@ -152,7 +152,7 @@ if 'key("minecraft:' in source:
     raise SystemExit("convert.rs still calls the removed key helper")
 if "horizon_core" in source or "JavaString" in source or "fn key(" in source:
     raise SystemExit("convert.rs still contains private NBT types or the old key helper")
-convert.write_text(source, encoding="utf-8", newline="\n")
+convert.write_text(source, encoding="utf-8")
 
 replace("src/behavior/recipes.rs",
     "use horizon_core::nbt::Compound;",
@@ -166,7 +166,7 @@ source = source.replace("JavaString::from(k)", "k.into()")
 source = source.replace('JavaString::from("minecraft:iron_ingot")', '"minecraft:iron_ingot".into()')
 if "horizon_core" in source or "JavaString" in source:
     raise SystemExit("recipes.rs still contains private NBT types")
-recipes.write_text(source, encoding="utf-8", newline="\n")
+recipes.write_text(source, encoding="utf-8")
 
 replace("src/behavior/world.rs",
     "use horizon_core::random::RandomSource as _;",
@@ -192,7 +192,7 @@ source = source.replace(
 )
 if "horizon_core" in source:
     raise SystemExit("player_ops.rs still contains private horizon_core references")
-player_ops.write_text(source, encoding="utf-8", newline="\n")
+player_ops.write_text(source, encoding="utf-8")
 
 for path in (
     "convert.rs", "recipes.rs", "world.rs", "entity_actions.rs", "loot.rs", "player_ops.rs"
@@ -267,7 +267,7 @@ for package in (Path("horizon-port"), Path("pluto_lib")):
         if old not in text:
             raise SystemExit(f"{manifest}: expected upstream pin not found: {old}")
         text = text.replace(old, new)
-    manifest.write_text(text, encoding="utf-8", newline="\n")
+    manifest.write_text(text, encoding="utf-8")
 PY
 
 # Each project must contain the SDK at the path its Cargo.toml declares.
