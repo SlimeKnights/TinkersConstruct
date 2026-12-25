@@ -24,8 +24,9 @@ ensure_sdk_link() {
   fi
 }
 
-ensure_sdk_link "$PWD"
-ensure_sdk_link "$PWD/../pluto_lib"
+stage_dir="$(pwd -P)"
+ensure_sdk_link "$stage_dir"
+ensure_sdk_link "$stage_dir/../pluto_lib"
 
 real_cargo="${HORIZON_REAL_CARGO:-cargo}"
 exec "$real_cargo" "$@"
