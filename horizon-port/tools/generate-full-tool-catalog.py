@@ -9,7 +9,6 @@ adapters remain separate work because upstream uses Forge/Mantle dynamic
 material models and recipe serializers.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -53,66 +52,25 @@ for name, definition in tool_defs.items():
 parts.update({"repair_kit", "helmet_plating", "chestplate_plating", "leggings_plating",
               "boots_plating", "maille", "laces", "shell", "ribcage", "shield_core"})
 
-# Use vanilla item templates only as a safe registry fallback. The original
-# per-material TConstruct sprites remain imported; Horizon material-aware
-# rendering is not falsely simulated by these fallback item models.
-def template_for(identifier):
-    low = identifier
-    if any(x in low for x in ("bow", "string", "lace", "handle", "shaft", "grip", "limb")):
-        return "minecraft:stick"
-    if any(x in low for x in ("fletching", "feather")):
-        return "minecraft:feather"
-    if any(x in low for x in ("arrow", "binding", "maille")):
-        return "minecraft:iron_nugget"
-    if "repair_kit" in low:
-        return "minecraft:iron_ingot"
-    if any(x in low for x in ("ribcage", "shell")):
-        return "minecraft:bone" if "ribcage" in low else "minecraft:turtle_scute"
-    return "minecraft:iron_ingot"
-
-# Tool item templates are only placeholders until their native multi-part
-# renderers are wired. Their original model JSON/texture trees are retained.
-tool_templates = {
-    "pickaxe": "minecraft:iron_pickaxe", "broad_axe": "minecraft:iron_axe",
-    "cleaver": "minecraft:iron_sword", "crossbow": "minecraft:crossbow",
-    "dagger": "minecraft:iron_sword", "earth_staff": "minecraft:stick",
-    "ender_staff": "minecraft:stick", "excavator": "minecraft:iron_shovel",
-    "fishing_rod": "minecraft:fishing_rod", "flint_and_brick": "minecraft:flint_and_steel",
-    "hand_axe": "minecraft:iron_axe", "ichor_staff": "minecraft:stick",
-    "javelin": "minecraft:trident", "kama": "minecraft:iron_hoe",
-    "longbow": "minecraft:bow", "mattock": "minecraft:iron_hoe",
-    "melting_pan": "minecraft:iron_sword", "minotaur_axe": "minecraft:iron_axe",
-    "pickadze": "minecraft:iron_pickaxe", "scythe": "minecraft:iron_hoe",
-    "shuriken": "minecraft:snowball", "sky_staff": "minecraft:stick",
-    "sledge_hammer": "minecraft:iron_pickaxe", "swasher": "minecraft:iron_sword",
-    "sword": "minecraft:iron_sword", "throwing_axe": "minecraft:iron_axe",
-    "vein_hammer": "minecraft:iron_pickaxe", "war_pick": "minecraft:iron_pickaxe",
-    "battlesign": "minecraft:shield",
-    "plate_boots": "minecraft:iron_boots", "plate_chestplate": "minecraft:iron_chestplate",
-    "plate_helmet": "minecraft:iron_helmet", "plate_leggings": "minecraft:iron_leggings",
-    "plate_shield": "minecraft:shield", "slime_boots": "minecraft:leather_boots",
-    "slime_chestplate": "minecraft:leather_chestplate", "slime_helmet": "minecraft:leather_helmet",
-    "slime_leggings": "minecraft:leather_leggings", "slime_wings": "minecraft:elytra",
-    "travelers_boots": "minecraft:leather_boots", "travelers_chestplate": "minecraft:leather_chestplate",
-    "travelers_helmet": "minecraft:leather_helmet", "travelers_leggings": "minecraft:leather_leggings",
-    "travelers_shield": "minecraft:shield",
-}
-# Add any upstream definition not explicitly mapped using a conservative item.
-for name in tool_defs:
-    tool_templates.setdefault(name, "minecraft:iron_sword")
-
-# Ensure catalog is exact to upstream: generate all part and tool registry IDs.
+# Never substitute vanilla item models. Every part/tool points at the
+# original Tinkers' Construct item model imported from the pinned upstream tree.
+# Horizon's renderer still needs support for TConstruct's dynamic tool loader,
+# but the package now references the real authored model assets, not vanilla.
 for name in sorted(parts):
-    template = template_for(name)
-    write(DATA / "horizon/item" / f"{name}.json", {"template": template, "max_stack_size": 64})
+    model_file = ASSETS / "models/item" / f"{name}.json"
+    if not model_file.is_file():
+        raise SystemExit(f"Missing upstream part model: {model_file}")
+    write(DATA / "horizon/item" / f"{name}.json", {"max_stack_size": 64})
     write(ASSETS / "items" / f"{name}.json", {
-        "model": {"type": "minecraft:model", "model": template.replace("minecraft:", "minecraft:item/")}
+        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
     })
 for name in sorted(tool_defs):
-    template = tool_templates[name]
-    write(DATA / "horizon/item" / f"{name}.json", {"template": template})
+    model_file = ASSETS / "models/item" / f"{name}.json"
+    if not model_file.is_file():
+        raise SystemExit(f"Missing upstream tool model: {model_file}")
+    write(DATA / "horizon/item" / f"{name}.json", {"max_stack_size": 1})
     write(ASSETS / "items" / f"{name}.json", {
-        "model": {"type": "minecraft:model", "model": template.replace("minecraft:", "minecraft:item/")}
+        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
     })
 
 # Merge, do not replace, language entries from the earlier block/tool generator.
@@ -141,6 +99,6 @@ write(ROOT / "FULL_TOOL_CATALOG.json", {
     "tool_count": len(tool_defs),
     "part_count": len(parts),
     "source_definitions": [f"data/tconstruct/tinkering/tool_definitions/{x}.json" for x in sorted(tool_defs)],
-    "rendering_note": "Original textures/models are imported. Horizon-native material-composited rendering and Forge/Mantle recipe/runtime adapters are still required."
+    "rendering_note": "All tool and part item model references point to original imported Tinkers Construct models and textures; Horizon-native support for the upstream dynamic tool loader and Forge/Mantle recipe/runtime adapters are still required."
 })
 print(f"Generated complete upstream catalog: {len(tool_defs)} tool definitions and {len(parts)} unique part IDs.")
