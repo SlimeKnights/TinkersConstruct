@@ -14,7 +14,7 @@ pub type SlotId = String;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum StatOperation {
-    /// Replaces the accumulated base and clears earlier additive contributions.
+    /// Mirrors FloatToolStat.update: zeroes the default base and adds this contribution.
     Set(f64),
     Add(f64),
     /// Adds a percentage factor; 0.25 means +25%, matching FloatToolStat.percent.
@@ -31,7 +31,6 @@ pub struct StatAccumulator {
     percent: f64,
     multiplier: f64,
     tier: Option<u8>,
-    initialized: bool,
 }
 
 impl Default for StatAccumulator {
@@ -42,7 +41,6 @@ impl Default for StatAccumulator {
             percent: 0.0,
             multiplier: 1.0,
             tier: None,
-            initialized: false,
         }
     }
 }
@@ -52,20 +50,16 @@ impl StatAccumulator {
         match operation {
             StatOperation::Set(value) => {
                 self.base = 0.0;
-                self.additive = value;
-                self.initialized = true;
+                self.additive += value;
             }
             StatOperation::Add(value) => {
                 self.additive += value;
-                self.initialized = true;
             }
             StatOperation::Percent(value) => {
                 self.percent += value;
-                self.initialized = true;
             }
             StatOperation::Multiply(value) => {
                 self.multiplier *= value;
-                self.initialized = true;
             }
             StatOperation::Tier(value) => {
                 self.tier = Some(self.tier.map_or(value, |old| old.max(value)));
