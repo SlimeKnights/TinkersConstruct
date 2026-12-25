@@ -31,6 +31,8 @@ jobs:
         run: bash horizon-port/tools/import-upstream-assets.sh upstream-tconstruct horizon-port
       - name: Generate and cross-check tool parts, recipes and creative tab
         run: python3 horizon-port/tools/generate-tool-content.py
+      - name: Adapt upstream Gold material, stats, traits and asset checks
+        run: python3 horizon-port/tools/generate-gold-material.py
       - uses: dtolnay/rust-toolchain@stable
       - name: Test engine-independent tool rules
         run: cargo test --manifest-path tool-rules/Cargo.toml
