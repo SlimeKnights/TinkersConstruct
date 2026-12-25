@@ -10,6 +10,9 @@ The source project is Tinkers' Construct 3.12.1 for Minecraft 1.20.1 / Forge 47.
 
 ## What is implemented
 
+- First native item slice: a registered `tconstruct:pickaxe` content item based on the vanilla iron pickaxe template, with a Horizon `ItemPart` tooltip attachment. This is an initial usable item shell, not yet the Part Builder-assembled Tinkers tool system; its current mining/durability behavior is inherited from the iron pickaxe template.
+- Native code is pinned to Horizon SDK build `ee172b7b26ebc080a62d0914363e5e3c4de68c84`; CI now compiles the native crate against that exact SDK before packaging.
+
 - Horizon manifest and the first content block, Seared Bricks.
 - Seared Bricks blockstate, model, item model, language entry, loot table and provisional recipe.
 - A GitHub Actions importer that checks out the pinned upstream source and imports the complete authored and generated `assets/tconstruct` resource trees into the package build.
