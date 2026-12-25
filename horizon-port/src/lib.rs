@@ -1,6 +1,9 @@
 //! Native gameplay hooks for the Horizon Tinkers' Construct port.
 use mod_api::{self, ClientHost, Hooks, ItemPart, Registrar, RegistrationContext, Text, TooltipEvent};
-use tconstruct_horizon_rules::registry::RuntimeRegistry;
+mod engine;
+mod registry;
+
+use registry::RuntimeRegistry;
 
 const RUNTIME_REGISTRY: &str = include_str!("../data/tconstruct/tinkering/tool_runtime_registry.json");
 
