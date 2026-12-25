@@ -283,13 +283,12 @@ impl ToolStack {
         let mut shiny = false;
         let mut rarity = 0;
         let mut repair_materials = BTreeSet::new();
-        for part in &self.parts {
+        for (part, requirement) in self.parts.iter().zip(&definition.parts) {
             let material = &materials[&part.material_id];
             shiny |= material.shiny;
             rarity = rarity.max(material.rarity);
-            repair_materials.insert(part.material_id.clone());
-            for (stat_id, amount) in &material.repair_values {
-                let _ = (stat_id, amount);
+            if material.repair_values.contains_key(&requirement.stat_type) {
+                repair_materials.insert(part.material_id.clone());
             }
         }
         for (id, level) in &resolved {
@@ -353,6 +352,40 @@ impl ToolStack {
             self.broken = true;
         }
         Ok(result)
+    }
+
+    /// Repairs using the best matching repairable part, matching upstream
+    /// MaterialStatsModule.getRepairAmount (the highest durability repair wins).
+    pub fn repair_with_material(
+        &mut self,
+        definition: &ToolDefinition,
+        repair_material: &str,
+        materials: &BTreeMap<MaterialId, MaterialDefinition>,
+    ) -> u32 {
+        let amount = self.parts.iter().zip(&definition.parts)
+            .filter(|(part, _)| part.material_id == repair_material)
+            .filter_map(|(_, requirement)| {
+                materials.get(repair_material)
+                    .and_then(|material| material.repair_values.get(&requirement.stat_type))
+                    .copied()
+            })
+            .max()
+            .unwrap_or(0);
+        self.repair(amount);
+        amount
+    }
+
+    pub fn is_repair_material(
+        &self,
+        definition: &ToolDefinition,
+        material_id: &str,
+        materials: &BTreeMap<MaterialId, MaterialDefinition>,
+    ) -> bool {
+        self.parts.iter().zip(&definition.parts).any(|(part, requirement)| {
+            part.material_id == material_id
+                && materials.get(material_id)
+                    .is_some_and(|material| material.repair_values.contains_key(&requirement.stat_type))
+        })
     }
 
     pub fn set_damage(&mut self, damage: u32, max_durability: u32) {
@@ -444,6 +477,34 @@ mod tests {
         assert_eq!(built.tiers["tconstruct:harvest_tier"], 2);
         assert_eq!(built.slots["upgrades"], 3);
         assert!(built.modifiers.iter().any(|m| m.id == "tconstruct:pierce"));
+    }
+
+    #[test]
+    fn repair_uses_best_matching_part_stat() {
+        let definition = ToolDefinition {
+            id: "tconstruct:test".into(),
+            parts: vec![
+                PartRequirement { item_id: "head".into(), stat_type: "tconstruct:head".into(), scale: 1.0, optional: false },
+                PartRequirement { item_id: "handle".into(), stat_type: "tconstruct:handle".into(), scale: 1.0, optional: false },
+            ],
+            primary_part: Some(0),
+            base_stats: BTreeMap::new(),
+            starting_slots: BTreeMap::new(),
+            base_traits: vec![],
+            tool_actions: BTreeSet::new(),
+        };
+        let mut iron = mat("iron", "tconstruct:head", vec![]);
+        iron.repair_values.insert("tconstruct:head".into(), 30);
+        iron.repair_values.insert("tconstruct:handle".into(), 12);
+        let materials = BTreeMap::from([("iron".into(), iron), ("wood".into(), mat("wood", "tconstruct:handle", vec![]))]);
+        let mut tool = ToolStack::new("tconstruct:test", vec![
+            PartInstance { item_id: "head".into(), material_id: "iron".into() },
+            PartInstance { item_id: "handle".into(), material_id: "iron".into() },
+        ]);
+        tool.damage = 50;
+        assert!(tool.is_repair_material(&definition, "iron", &materials));
+        assert_eq!(tool.repair_with_material(&definition, "iron", &materials), 30);
+        assert_eq!(tool.damage, 20);
     }
 
     #[test]
