@@ -31,7 +31,7 @@ jobs:
         run: bash horizon-port/tools/import-upstream-assets.sh upstream-tconstruct horizon-port
       - uses: dtolnay/rust-toolchain@stable
       - name: Test engine-independent tool rules
-        run: cargo test --manifest-path horizon-port/rules/Cargo.toml
+        run: cargo test --manifest-path tool-rules/Cargo.toml
       - name: Install Horizon mod tooling
         run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
       - name: Inspect pinned Horizon SDK for tool and menu APIs
