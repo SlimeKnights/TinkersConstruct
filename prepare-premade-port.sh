@@ -4,22 +4,23 @@ set -euo pipefail
 UPSTREAM="${1:?usage: prepare-premade-port.sh UPSTREAM_REPO SDK_DIR}"
 SDK_DIR="${2:?usage: prepare-premade-port.sh UPSTREAM_REPO SDK_DIR}"
 
-test -f "$UPSTREAM/tconstruct-horizon/Cargo.toml"
-test -f "$UPSTREAM/tconstruct-horizon/horizon-mod.toml"
-test -f "$UPSTREAM/tconstruct-horizon/src/lib.rs"
+for package in tconstruct-horizon pluto-lib-horizon; do
+  test -f "$UPSTREAM/$package/Cargo.toml"
+  test -f "$UPSTREAM/$package/horizon-mod.toml"
+  test -f "$UPSTREAM/$package/src/lib.rs"
+done
 test -d "$SDK_DIR/api/crates/horizon-mod-api"
 
-# Replace the former provisional implementation with the complete premade
-# Horizon-native source tree, including its full data and asset directories.
-rm -rf horizon-port
+# Horizon resolves code-mod dependencies by mod ID as a sibling project.
+# Tinkers declares pluto_lib, so stage the library at ../pluto_lib.
+rm -rf horizon-port pluto_lib
 cp -a "$UPSTREAM/tconstruct-horizon" horizon-port
+cp -a "$UPSTREAM/pluto-lib-horizon" pluto_lib
 
-# Keep the game version and SDK revisions identical to the earlier port.
+# Re-pin both native packages to the exact SDK requested for this port.
 python3 - <<'PY'
 from pathlib import Path
 
-manifest = Path("horizon-port/horizon-mod.toml")
-text = manifest.read_text(encoding="utf-8")
 replacements = {
     'game = "26.3"': 'game = "26.4.1"',
     'horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"':
@@ -27,12 +28,22 @@ replacements = {
     'mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"':
         'mixins = "4b21053b491513f3991272cca1898e39889de06c"',
 }
-for old, new in replacements.items():
-    if old not in text:
-        raise SystemExit(f"Expected upstream manifest pin not found: {old}")
-    text = text.replace(old, new)
-manifest.write_text(text, encoding="utf-8", newline="\n")
+
+for package in (Path("horizon-port"), Path("pluto_lib")):
+    manifest = package / "horizon-mod.toml"
+    text = manifest.read_text(encoding="utf-8")
+    for old, new in replacements.items():
+        if old not in text:
+            raise SystemExit(f"{manifest}: expected upstream pin not found: {old}")
+        text = text.replace(old, new)
+    manifest.write_text(text, encoding="utf-8", newline="\\n")
 PY
 
-mkdir -p horizon-port/.horizon
+# Each project must contain the SDK at the path its Cargo.toml declares.
+mkdir -p horizon-port/.horizon pluto_lib/.horizon
 cp -a "$SDK_DIR" horizon-port/.horizon/sdk
+cp -a "$SDK_DIR" pluto_lib/.horizon/sdk
+
+# Keep the dependency contract in the manifests only. Horizon's staging
+# tool adds the physical ../pluto_lib Cargo edge for Tinkers.
+grep -q '^pluto_lib = ">=1.0.0"$' horizon-port/horizon-mod.toml
