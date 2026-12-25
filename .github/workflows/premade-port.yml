@@ -43,6 +43,23 @@ jobs:
         run: |
           cargo test
           cargo check
+          # Horizon's registry staging strips SDK dependencies from [dependencies],
+          # but this SDK build's staged Cargo resolver still sees [dev-dependencies].
+          # Tests have already run, so remove the test-only SDK edge before native packaging.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("Cargo.toml")
+          text = manifest.read_text()
+          text, count = re.subn(
+              r"(?ms)^\\[dev-dependencies\\]\\s*.*?(?=^\\[|\\Z)",
+              "",
+              text,
+          )
+          if count != 1:
+              raise SystemExit(f"expected exactly one [dev-dependencies] section, found {count}")
+          manifest.write_text(text)
+          PY
           chmod +x "$GITHUB_WORKSPACE/ci/cargo-sdk-link-wrapper.sh"
           export HORIZON_REAL_CARGO="$(command -v cargo)"
           export HORIZON_SHARED_SDK="$GITHUB_WORKSPACE/pluto_lib/.horizon/sdk"
