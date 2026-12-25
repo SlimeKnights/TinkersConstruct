@@ -52,7 +52,7 @@ jobs:
           manifest = Path("Cargo.toml")
           text = manifest.read_text()
           text, count = re.subn(
-              r"(?ms)^\\[dev-dependencies\\]\\s*.*?(?=^\\[|\\Z)",
+              r"(?ms)^\[dev-dependencies\]\s*.*?(?=^\[|\Z)",
               "",
               text,
           )
