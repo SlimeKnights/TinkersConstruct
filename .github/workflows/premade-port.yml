@@ -1,4 +1,5 @@
 name: Premade Tinkers port (Horizon 26.4.1)
+# Trigger the validation workflow for script-only port fixes.
 
 on:
   push:
