@@ -46,6 +46,18 @@ impl Default for StatAccumulator {
 }
 
 impl StatAccumulator {
+    /// ToolStats defaults and bounds from the pinned TConstruct stat classes.
+    pub fn for_stat(id: &str) -> Self {
+        let (default, _, _) = stat_limits(id);
+        Self { base: default, ..Self::default() }
+    }
+
+    pub fn finish_for(&self, id: &str) -> f64 {
+        let value = self.finish();
+        let (_, min, max) = stat_limits(id);
+        value.clamp(min, max)
+    }
+
     pub fn apply(&mut self, operation: StatOperation) {
         match operation {
             StatOperation::Set(value) => {
@@ -73,6 +85,32 @@ impl StatAccumulator {
 
     pub fn tier(&self) -> Option<u8> {
         self.tier
+    }
+}
+
+fn stat_limits(id: &str) -> (f64, f64, f64) {
+    match id {
+        "tconstruct:durability" => (1.0, 1.0, i32::MAX as f64),
+        "tconstruct:use_item_speed" => (0.2, 0.0, 1.0),
+        "tconstruct:attack_damage" => (0.0, 0.0, 2048.0),
+        "tconstruct:attack_speed" | "tconstruct:draw_speed" | "tconstruct:velocity" => (1.0, 0.0, 1024.0),
+        "tconstruct:mining_speed" => (1.0, 0.1, 2048.0),
+        "tconstruct:armor" => (0.0, 0.0, 30.0),
+        "tconstruct:armor_toughness" => (0.0, 0.0, 20.0),
+        "tconstruct:knockback_resistance" => (0.0, 0.0, 1.0),
+        "tconstruct:block_amount" => (5.0, 0.0, 2048.0),
+        "tconstruct:block_angle" => (120.0, 0.0, 180.0),
+        "tconstruct:accuracy" => (0.75, 0.1, 1.0),
+        "tconstruct:projectile_damage" => (2.0, 0.0, 1024.0),
+        "tconstruct:water_inertia" => (0.6, 0.01, 0.99),
+        "tconstruct:sea_luck" => (0.0, 0.0, 1024.0),
+        "tconstruct:lure" => (0.0, 0.0, 5.0),
+        "tconstruct:overslime" => (0.0, 0.0, i16::MAX as f64),
+        "tconstruct:hunger" | "tconstruct:saturation" => (0.0, 0.0, 200.0),
+        "tconstruct:eat_duration" => (16.0, 0.0, 100.0),
+        "tconstruct:edible_counter_chance" => (0.0, 0.0, 1.0),
+        "tconstruct:tank_capacity" => (0.0, 0.0, i32::MAX as f64),
+        _ => (0.0, f64::MIN, f64::MAX),
     }
 }
 
@@ -252,7 +290,7 @@ impl ToolStack {
 
         let mut stats = BTreeMap::<StatId, StatAccumulator>::new();
         for (id, ops) in &definition.base_stats {
-            for op in ops { stats.entry(id.clone()).or_default().apply(*op); }
+            for op in ops { stats.entry(id.clone()).or_insert_with(|| StatAccumulator::for_stat(id)).apply(*op); }
         }
         // MaterialStatsModule applies each part's registered stat object at its configured scale.
         for (part, requirement) in self.parts.iter().zip(&definition.parts) {
@@ -266,7 +304,7 @@ impl ToolStack {
                         StatOperation::Multiply(v) => StatOperation::Multiply(v),
                         StatOperation::Tier(v) => StatOperation::Tier(v),
                     };
-                    stats.entry(value.id.clone()).or_default().apply(op);
+                    stats.entry(value.id.clone()).or_insert_with(|| StatAccumulator::for_stat(&value.id)).apply(op);
                 }
             }
         }
@@ -303,7 +341,7 @@ impl ToolStack {
                             StatOperation::Multiply(v) => StatOperation::Multiply(v.powi(*level as i32)),
                             StatOperation::Tier(v) => StatOperation::Tier(v),
                         };
-                        stats.entry(stat_id.clone()).or_default().apply(scaled);
+                        stats.entry(stat_id.clone()).or_insert_with(|| StatAccumulator::for_stat(stat_id)).apply(scaled);
                     }
                 }
             }
@@ -330,9 +368,9 @@ impl ToolStack {
         let mut result = BuiltToolStats::default();
         for (id, accumulator) in stats {
             if let Some(tier) = accumulator.tier() { result.tiers.insert(id.clone(), tier); }
-            result.values.insert(id, accumulator.finish());
+            result.values.insert(id.clone(), accumulator.finish_for(&id));
         }
-        result.max_durability = result.values.get("tconstruct:durability").copied().unwrap_or(0.0).max(0.0) as u32;
+        result.max_durability = result.values.get("tconstruct:durability").copied().unwrap_or(1.0).max(1.0) as u32;
         result.slots = slots;
         result.modifiers = resolved.into_iter().map(|(id, level)| ModifierInstance { id, level }).collect();
         result.shiny = shiny;
@@ -423,6 +461,17 @@ mod tests {
         stat.apply(StatOperation::Percent(0.10));
         stat.apply(StatOperation::Multiply(1.5));
         assert!((stat.finish() - 165.0).abs() < 0.0001);
+    }
+
+    #[test]
+    fn stat_defaults_and_limits_match_tconstruct_tool_stats() {
+        assert_eq!(StatAccumulator::for_stat("tconstruct:durability").finish_for("tconstruct:durability"), 1.0);
+        assert_eq!(StatAccumulator::for_stat("tconstruct:mining_speed").finish_for("tconstruct:mining_speed"), 1.0);
+        assert_eq!(StatAccumulator::for_stat("tconstruct:block_angle").finish_for("tconstruct:block_angle"), 120.0);
+        assert_eq!(StatAccumulator::for_stat("tconstruct:accuracy").finish_for("tconstruct:accuracy"), 0.75);
+        let mut damage = StatAccumulator::for_stat("tconstruct:attack_damage");
+        damage.apply(StatOperation::Set(5000.0));
+        assert_eq!(damage.finish_for("tconstruct:attack_damage"), 2048.0);
     }
 
     #[test]
