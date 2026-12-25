@@ -11,3 +11,8 @@ api = "0.2"
 side = "both"
 capabilities = ["registries"]
 ported_from = { id = "tconstruct", version = "3.12.1+mc1.20.1", license = "MIT", url = "https://slimeknights.github.io/projects/#tinkers-construct" }
+
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
