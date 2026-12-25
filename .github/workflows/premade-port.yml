@@ -1,0 +1,51 @@
+name: Premade Tinkers port (Horizon 26.4.1)
+
+on:
+  push:
+    branches: [premade-port]
+    paths:
+      - "prepare-premade-port.sh"
+      - "PREMADE-PORT.md"
+      - ".github/workflows/premade-port.yml"
+  pull_request:
+    branches: [premade-port]
+  workflow_dispatch:
+
+concurrency:
+  group: premade-port-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out premade Tinkers implementation
+        uses: actions/checkout@v4
+        with:
+          repository: sofia-gros/horizon-mods
+          ref: 512627ed7e618538fad9d27da3620c5f7d20e78a
+          path: upstream-horizon-mods
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Horizon mod tooling
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Fetch the exact SDK used by the previous port
+        run: cargo horizon-mod new /tmp/tconstruct-sdk --template native --horizon ee172b7b26ebc080a62d0914363e5e3c4de68c84
+      - name: Stage premade implementation against the pinned SDK
+        run: bash prepare-premade-port.sh upstream-horizon-mods /tmp/tconstruct-sdk/.horizon/sdk
+      - name: Compile and run crate tests
+        working-directory: horizon-port
+        run: |
+          cargo test --locked
+          cargo check --locked
+      - name: Validate and package Horizon mod
+        working-directory: horizon-port
+        run: |
+          cargo horizon-mod check
+          cargo horizon-mod build
+          cargo horizon-mod check target/horizon-mod/tconstruct.hmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinkers-construct-horizon-26.4.1-premade
+          path: horizon-port/target/horizon-mod/tconstruct.hmod
+          if-no-files-found: error
