@@ -33,6 +33,8 @@ jobs:
         run: python3 horizon-port/tools/generate-tool-content.py
       - name: Generate complete upstream tool and part catalog
         run: python3 horizon-port/tools/generate-full-tool-catalog.py upstream-tconstruct
+      - name: Inventory all upstream materials, metals, fluids, buckets, equipment and recipes
+        run: python3 horizon-port/tools/generate-complete-content-index.py upstream-tconstruct
       - uses: dtolnay/rust-toolchain@stable
       - name: Test engine-independent tool rules
         run: cargo test --manifest-path tool-rules/Cargo.toml
