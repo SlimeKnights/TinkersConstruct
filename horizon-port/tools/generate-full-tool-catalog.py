@@ -48,11 +48,15 @@ def material_texture(texture, preferred_material="iron"):
     namespace, resource = texture.split(":", 1) if ":" in texture else ("minecraft", texture)
     texture_dir = ASSETS.parent / namespace / "textures" / Path(resource).parent
     stem = Path(resource).name
-    candidates = sorted(texture_dir.glob(stem + "_tconstruct_*.png"))
-    if not candidates:
-        raise SystemExit(f"No authored material texture variants found for {texture}")
-    preferred = texture_dir / f"{stem}_tconstruct_{preferred_material}.png"
-    chosen = preferred if preferred.is_file() else candidates[0]
+    direct = texture_dir / f"{stem}.png"
+    if direct.is_file():
+        chosen = direct
+    else:
+        candidates = sorted(texture_dir.glob(stem + "_tconstruct_*.png"))
+        if not candidates:
+            raise SystemExit(f"No authored texture or material variants found for {texture}")
+        preferred = texture_dir / f"{stem}_tconstruct_{preferred_material}.png"
+        chosen = preferred if preferred.is_file() else candidates[0]
     relative = chosen.relative_to(ASSETS.parent / namespace / "textures").with_suffix("")
     return f"{namespace}:{relative.as_posix()}"
 
