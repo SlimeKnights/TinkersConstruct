@@ -8,6 +8,7 @@ on:
       - "prepare-premade-port.sh"
       - "PREMADE-PORT.md"
       - "ci/cargo-sdk-link-wrapper.sh"
+      - "horizon-port/Cargo.toml"
       - ".github/workflows/premade-port.yml"
   pull_request:
     branches: [premade-port]
