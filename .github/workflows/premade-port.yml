@@ -49,6 +49,10 @@ jobs:
       - name: Stage, compile, and package Tinkers with PlutoLib
         working-directory: horizon-port
         run: |
+          chmod +x "$GITHUB_WORKSPACE/ci/cargo-sdk-link-wrapper.sh"
+          export HORIZON_REAL_CARGO="$(command -v cargo)"
+          export HORIZON_SHARED_SDK="$GITHUB_WORKSPACE/horizon-port/.horizon/sdk"
+          export CARGO="$GITHUB_WORKSPACE/ci/cargo-sdk-link-wrapper.sh"
           cargo horizon-mod check
           cargo horizon-mod build
           test -s target/horizon-mod/tconstruct.hmod
