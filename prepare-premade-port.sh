@@ -117,6 +117,87 @@ source = source.replace(old_set, new_set)
 file.write_text(source, encoding="utf-8", newline="\n")
 PY
 
+# Port the remaining game-internal types to the public mod_api vocabulary.
+# The pinned SDK re-exports Compound, Tag and RandomSource; JavaString keys
+# are constructed through the map's inferred key type (String: Into<JavaString>).
+python3 - <<'PY'
+from pathlib import Path
+
+def replace(path, old, new):
+    file = Path("pluto_lib") / path
+    source = file.read_text(encoding="utf-8")
+    if old not in source:
+        raise SystemExit(f"{file}: expected source fragment not found: {old!r}")
+    source = source.replace(old, new)
+    file.write_text(source, encoding="utf-8", newline="\n")
+
+# NBT values are part of mod_api's supported vocabulary, not a direct
+# dependency on Horizon's private engine crate.
+replace("src/behavior/convert.rs",
+    "use horizon_core::nbt::{Compound, JavaString, Tag};",
+    "use mod_api::{Compound, Tag};")
+replace("src/behavior/convert.rs",
+    "fn key(name: &str) -> JavaString {\n    JavaString::from(name)\n}\n\n", "")
+convert = Path("pluto_lib/src/behavior/convert.rs")
+source = convert.read_text(encoding="utf-8")
+source = source.replace("&key(name)", "&name.into()")
+source = source.replace("key(name)", "name.into()")
+source = source.replace('JavaString::from(v.as_str())', 'v.as_str().into()')
+source = source.replace('JavaString::from(key.as_str())', 'key.as_str().into()')
+source = source.replace('JavaString::from(k)', 'k.into()')
+source = source.replace('JavaString::from("x")', '"x".into()')
+if "horizon_core" in source or "JavaString" in source or "fn key(" in source:
+    raise SystemExit("convert.rs still contains private NBT types or the old key helper")
+convert.write_text(source, encoding="utf-8", newline="\n")
+
+replace("src/behavior/recipes.rs",
+    "use horizon_core::nbt::Compound;",
+    "use mod_api::Compound;")
+replace("src/behavior/recipes.rs",
+    "use horizon_core::nbt::{JavaString, Tag};",
+    "use mod_api::Tag;")
+recipes = Path("pluto_lib/src/behavior/recipes.rs")
+source = recipes.read_text(encoding="utf-8")
+source = source.replace("JavaString::from(k)", "k.into()")
+source = source.replace('JavaString::from("minecraft:iron_ingot")', '"minecraft:iron_ingot".into()')
+if "horizon_core" in source or "JavaString" in source:
+    raise SystemExit("recipes.rs still contains private NBT types")
+recipes.write_text(source, encoding="utf-8", newline="\n")
+
+replace("src/behavior/world.rs",
+    "use horizon_core::random::RandomSource as _;",
+    "use mod_api::RandomSource as _;")
+replace("src/behavior/entity_actions.rs",
+    "horizon_core::nbt::Compound::default()",
+    "mod_api::Compound::default()")
+replace("src/behavior/loot.rs",
+    "horizon_core::nbt::Tag::Compound",
+    "mod_api::Tag::Compound")
+
+# Reads must not insert the attachment's default: preserve the old
+# get-if-present behavior while using the mutable store required by 26.4.1.
+player_ops = Path("pluto_lib/src/behavior/player_ops.rs")
+source = player_ops.read_text(encoding="utf-8")
+source = source.replace(
+    "let host = self.host()?;\n        let stored = PLAYER_ATTACHMENTS.get(host, Holder::Player(player)).ok()?;",
+    "let host = self.server_mut()?;\n        let stored = PLAYER_ATTACHMENTS.get_existing(host, Holder::Player(player)).ok()??;"
+)
+source = source.replace(
+    "PLAYER_ATTACHMENTS.get(host, Holder::Player(player)).ok()\n                .and_then(|stored| serde_json::from_str(&stored).ok())",
+    "PLAYER_ATTACHMENTS.get_existing(host, Holder::Player(player)).ok().flatten()\n                .and_then(|stored| serde_json::from_str(&stored).ok())"
+)
+if "horizon_core" in source:
+    raise SystemExit("player_ops.rs still contains private horizon_core references")
+player_ops.write_text(source, encoding="utf-8", newline="\n")
+
+for path in (
+    "convert.rs", "recipes.rs", "world.rs", "entity_actions.rs", "loot.rs", "player_ops.rs"
+):
+    source = (Path("pluto_lib/src/behavior") / path).read_text(encoding="utf-8")
+    if "horizon_core" in source:
+        raise SystemExit(f"{path} still references horizon_core")
+PY
+
 # Re-pin both native packages to the exact SDK requested for this port.
 python3 - <<'PY'
 from pathlib import Path
