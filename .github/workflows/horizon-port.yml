@@ -39,8 +39,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test engine-independent tool rules
         run: cargo test --manifest-path tool-rules/Cargo.toml
-      - name: Test the in-crate Horizon tool engine
-        run: cargo test --manifest-path horizon-port/Cargo.toml
       - name: Install Horizon mod tooling
         run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
       - name: Inspect pinned Horizon SDK for tool and menu APIs
@@ -79,6 +77,7 @@ jobs:
         run: |
           mkdir -p horizon-port/.horizon
           cp -a /tmp/tconstruct-sdk-probe/.horizon/sdk horizon-port/.horizon/sdk
+          cargo test --manifest-path horizon-port/Cargo.toml
           cargo check --manifest-path horizon-port/Cargo.toml
       - name: Validate content project
         working-directory: horizon-port
