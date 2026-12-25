@@ -25,11 +25,10 @@ ensure_sdk_link() {
 stage_dir="$(pwd -P)"
 ensure_sdk_link "$stage_dir"
 
-# cargo-horizon-mod compiles Tinkers from an isolated stage directory. Its
-# Cargo.toml still declares PlutoLib as ../pluto_lib, but the staging tool
-# does not stage sibling mod source directories. Restore that exact sibling
-# path to the checked-out PlutoLib project before invoking Cargo.
-if [[ -n "${GITHUB_WORKSPACE:-}" && "$stage_dir" == */stage/tconstruct ]]; then
+# Horizon stages each mod in a temporary directory and does not stage
+# sibling local path dependencies. Detect the dependency from the staged
+# manifest itself rather than relying on Horizon's temporary directory name.
+if [[ -n "${GITHUB_WORKSPACE:-}" ]] && grep -Eq 'pluto_lib[[:space:]]*=.*path[[:space:]]*=[[:space:]]*"../pluto_lib"' "$stage_dir/Cargo.toml"; then
   pluto_source="$GITHUB_WORKSPACE/pluto_lib"
   pluto_stage="$stage_dir/../pluto_lib"
   if [[ ! -f "$pluto_source/Cargo.toml" ]]; then
@@ -43,6 +42,7 @@ if [[ -n "${GITHUB_WORKSPACE:-}" && "$stage_dir" == */stage/tconstruct ]]; then
     echo "Staged PlutoLib dependency path is not usable: $pluto_stage" >&2
     exit 5
   fi
+  echo "Linked PlutoLib dependency: $pluto_stage -> $pluto_source"
   ensure_sdk_link "$pluto_stage"
 fi
 
