@@ -1,12 +1,13 @@
 //! Engine-independent Tinkers tool rules.
 
-pub mod engine;
-pub mod registry;
 //!
 //! This crate is deliberately separate from Horizon's mod API. It gives us a
 //! fast, testable place to settle tool data and arithmetic before adapting the
 //! model to Horizon item components/attachments. The formulas below are
 //! explicitly provisional; they are not claimed to reproduce Tinkers 3.12.1.
+
+pub mod engine;
+pub mod registry;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PartKind {
