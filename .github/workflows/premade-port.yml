@@ -36,8 +36,8 @@ jobs:
       - name: Compile and run crate tests
         working-directory: horizon-port
         run: |
-          cargo test --locked
-          cargo check --locked
+          cargo test
+          cargo check
       - name: Validate and package Horizon mod
         working-directory: horizon-port
         run: |
