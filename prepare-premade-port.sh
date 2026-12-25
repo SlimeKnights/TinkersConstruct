@@ -31,6 +31,7 @@ source = source.replace("horizon_core::nbt::Tag", "horizon_core::nbt::Tag")
 # The player adapter's data argument was accidentally changed to mod_api::Compound;
 # use the SDK's concrete NBT compound type consistently with its JavaString keys.
 source = source.replace("data: &'a mut mod_api::Compound", "data: &'a mut horizon_core::nbt::Compound")
+source = source.replace("use mod_api::Tag;", "use horizon_core::nbt::Tag;")
 file.write_text(source, encoding="utf-8", newline="\\n")
 PY
 # Re-pin both native packages to the exact SDK requested for this port.
