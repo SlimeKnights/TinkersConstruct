@@ -5,6 +5,7 @@ on:
     branches: [horizon-port]
     paths:
       - "horizon-port/**"
+      - "tool-rules/**"
       - ".github/workflows/horizon-port.yml"
   pull_request:
     paths:
