@@ -43,6 +43,45 @@ def item_entry(name, max_stack_size, fallback_template):
     template = existing.get("template", fallback_template)
     return {"template": template, "max_stack_size": max_stack_size}
 
+def material_texture(texture, material="iron"):
+    """Resolve an upstream material texture template to its real authored PNG."""
+    namespace, resource = texture.split(":", 1) if ":" in texture else ("minecraft", texture)
+    candidate = ASSETS.parent / namespace / "textures" / (resource + f"_tconstruct_{material}.png")
+    if not candidate.is_file():
+        raise SystemExit(f"Missing {material} texture variant for {texture}: {candidate}")
+    return f"{namespace}:{resource}_tconstruct_{material}"
+
+def static_compat_model(name, source_model, *, tool=False):
+    """Bake an iron-material preview from TConstruct's dynamic Forge model.
+
+    Horizon does not implement TConstruct's custom material/tool model loaders
+    yet. These static layers use the actual upstream material PNGs, not vanilla
+    item artwork. Dynamic per-part material rendering remains a later runtime task.
+    """
+    textures = source_model.get("textures", {})
+    if tool:
+        layers = []
+        for part in source_model.get("parts", []):
+            key = part.get("name")
+            texture = textures.get(key)
+            if texture:
+                layers.append(material_texture(texture))
+        if not layers:
+            layers = [material_texture(v) for k, v in textures.items()
+                      if isinstance(v, str) and k not in ("particle",)]
+    else:
+        texture = textures.get("texture") or textures.get("layer0")
+        if not texture:
+            raise SystemExit(f"No source texture found for part model {name}")
+        layers = [material_texture(texture)]
+    if not layers:
+        raise SystemExit(f"No renderable upstream texture layers found for {name}")
+    parent = "minecraft:item/handheld" if tool else "minecraft:item/generated"
+    model = {"parent": parent, "textures": {f"layer{i}": tex for i, tex in enumerate(layers)}}
+    out = ASSETS / "models/item/horizon_static" / f"{name}.json"
+    write(out, model)
+    return f"tconstruct:item/horizon_static/{name}"
+
 def fallback_tool_template(name):
     key = name.lower()
     if any(x in key for x in ("helmet", "head_armor")):
@@ -100,8 +139,10 @@ for name in sorted(parts):
     if not model_file.is_file():
         raise SystemExit(f"Missing upstream part model: {model_file}")
     write(DATA / "horizon/item" / f"{name}.json", item_entry(name, 64, "minecraft:iron_ingot"))
+    source_model = json.loads(model_file.read_text(encoding="utf-8"))
+    static_model = static_compat_model(name, source_model, tool=False)
     write(ASSETS / "items" / f"{name}.json", {
-        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{name}"}
+        "model": {"type": "minecraft:model", "model": static_model}
     })
 # Some upstream tool-definition IDs intentionally differ from their authored
 # item-model IDs. Resolve those against the original TConstruct model assets;
@@ -116,8 +157,10 @@ for name in sorted(tool_defs):
     if not model_file.is_file():
         raise SystemExit(f"Missing original upstream tool model for {name}: {model_file}")
     write(DATA / "horizon/item" / f"{name}.json", item_entry(name, 1, fallback_tool_template(name)))
+    source_model = json.loads(model_file.read_text(encoding="utf-8"))
+    static_model = static_compat_model(name, source_model, tool=True)
     write(ASSETS / "items" / f"{name}.json", {
-        "model": {"type": "minecraft:model", "model": f"tconstruct:item/{model_id}"}
+        "model": {"type": "minecraft:model", "model": static_model}
     })
 
 # Merge, do not replace, language entries from the earlier block/tool generator.
@@ -146,6 +189,6 @@ write(ROOT / "FULL_TOOL_CATALOG.json", {
     "tool_count": len(tool_defs),
     "part_count": len(parts),
     "source_definitions": [f"data/tconstruct/tinkering/tool_definitions/{x}.json" for x in sorted(tool_defs)],
-    "rendering_note": "All tool and part item model references point to original imported Tinkers Construct models and textures; Horizon-native support for the upstream dynamic tool loader and Forge/Mantle recipe/runtime adapters are still required."
+    "rendering_note": "Tool and part item references use Horizon-compatible static layered models built from original upstream iron-material TConstruct textures. Dynamic per-material tool rendering and Forge/Mantle recipe/runtime adapters are still required."
 })
 print(f"Generated complete upstream catalog: {len(tool_defs)} tool definitions and {len(parts)} unique part IDs.")
