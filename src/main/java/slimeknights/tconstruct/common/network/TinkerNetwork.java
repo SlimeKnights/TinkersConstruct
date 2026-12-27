@@ -7,9 +7,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.PacketDistributor;
 import slimeknights.mantle.network.NetworkWrapper;
+import slimeknights.mantle.network.packet.ISimplePacket;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.materials.definition.UpdateMaterialsPacket;
 import slimeknights.tconstruct.library.materials.stats.UpdateMaterialStatsPacket;
@@ -164,12 +166,8 @@ public class TinkerNetwork extends NetworkWrapper {
     this.network.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), msg);
   }
 
-  /**
-   * Sends a packet to the whole player list
-   * @param targetedPlayer  Main player to target, if null uses whole list
-   * @param playerList      Player list to use if main player is null
-   * @param msg             Message to send
-   */
+  /** @deprecated use {@link slimeknights.tconstruct.library.utils.JsonUtils#syncPackets(OnDatapackSyncEvent, ISimplePacket...)} */
+  @Deprecated(forRemoval = true)
   public void sendToPlayerList(@Nullable ServerPlayer targetedPlayer, PlayerList playerList, Object msg) {
     if (targetedPlayer != null) {
       sendTo(msg, targetedPlayer);
