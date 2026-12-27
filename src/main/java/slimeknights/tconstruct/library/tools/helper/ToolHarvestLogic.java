@@ -293,7 +293,7 @@ public class ToolHarvestLogic {
 
     // actually break the block, run AOE if successful
     int harvested = 0;
-    if (breakBlock(tool, stack, context, true)) {
+    if (breakBlock(tool, stack, context, projectile == null)) {
       harvested += 1;
       for (BlockPos extraPos : extraBlocks) {
         BlockState extraState = world.getBlockState(extraPos);
