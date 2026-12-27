@@ -110,7 +110,10 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   private AttributeModifier createModifier(IToolStackView tool, ModifierEntry modifier, EquipmentSlot slot) {
     UUID uuid = getUUID(slot);
     if (uuid != null) {
-      return new AttributeModifier(uuid, unique + "." + slot.getName(), formula.apply(tool, modifier), operation);
+      float value = formula.apply(tool, modifier);
+      if (value != 0) {
+        return new AttributeModifier(uuid, unique + "." + slot.getName(), value, operation);
+      }
     }
     return null;
   }
